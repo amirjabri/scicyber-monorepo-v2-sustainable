@@ -12,7 +12,8 @@ core/                               # ONE SHARED HARNESS (100% pure Python stdli
 │                                   # substrate_dynamics (carrying capacity + hysteresis taboos), swarm_steering
 └── tier2_shamanic_harness/         # Opaque ActorId + Roster (with circle7_preset), exact-integer FlowLedger,
                                     # TrustGraph, Kintsugi, Sacred Unmaking, regimes (seasonal switching),
-                                    # prestige (hxaro circulation), CRDT merge_states(), SignerPort, HarnessRunner[D]
+                                    # prestige (hxaro circulation), orchestrator (bounded claims, hxaro pooling,
+                                    # Kula routing pressure, renewal), CRDT merge_states(), SignerPort, HarnessRunner[D]
 
 apps/                               # TIER 3: ISOLATED GAMES & APPS (Zero cross-app imports)
 ├── singing-circle/                 # V1 drop-in target using circle7_preset() (WIRE_VERSION=1 preserved)
@@ -28,5 +29,6 @@ python3 -m venv .venv
 source .venv/bin/activate
 make install
 make check      # AST lint + dual-seed deterministic tests (PYTHONHASHSEED=0 & random)
-make bench      # 1,000-epoch adversarial sustainability benchmark (baselines vs shamanic core)
+make bench      # 1,000-epoch adversarial benchmark: 4 architectures (baselines, ablation, shamanic core)
+                # with identical mega-droughts/defector wave and taboo/scarcity coverage gates
 ```
