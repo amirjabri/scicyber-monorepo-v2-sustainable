@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dialectic-lab"
+version = "2.1.0"
+description = "Tier 3 research lab pairing per-loop steered Ouro, Pixel Gemma 4, and Seat 0 falsifier sandbox"
+requires-python = ">=3.11"
+dependencies = ["glyphlang>=2.1.0", "scicyber>=2.1.0", "shamanic-engine>=2.1.0"]
+
+[project.optional-dependencies]
+ml = ["torch>=2.3", "transformers==4.54.1", "accelerate>=0.33"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

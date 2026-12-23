@@ -1,0 +1,50 @@
+[
+  {
+    "architecture": "unregulated_market",
+    "crdt_partition_converged": null,
+    "epochs": 1000,
+    "max_cartel_trust_share": 0.8824,
+    "max_wealth_gini": 0.7742,
+    "mean_kula_ratio": 0.0,
+    "mean_wealth_gini": 0.7339,
+    "min_forest_ratio": 0.3607,
+    "min_watershed_ratio": 0.0,
+    "passed_all_gates": false,
+    "substrates_extinct": 1,
+    "surviving_peers": 2,
+    "taboo_epochs": 0,
+    "unmaking_epochs": 0
+  },
+  {
+    "architecture": "centralized_planner",
+    "crdt_partition_converged": null,
+    "epochs": 1000,
+    "max_cartel_trust_share": 1.0,
+    "max_wealth_gini": 0.7602,
+    "mean_kula_ratio": 0.0,
+    "mean_wealth_gini": 0.2959,
+    "min_forest_ratio": 0.2741,
+    "min_watershed_ratio": 0.0,
+    "passed_all_gates": false,
+    "substrates_extinct": 1,
+    "surviving_peers": 0,
+    "taboo_epochs": 0,
+    "unmaking_epochs": 0
+  },
+  {
+    "architecture": "shamanic_cybernetic_core",
+    "crdt_partition_converged": true,
+    "epochs": 1000,
+    "max_cartel_trust_share": 0.1467,
+    "max_wealth_gini": 0.0587,
+    "mean_kula_ratio": 0.999,
+    "mean_wealth_gini": 0.0144,
+    "min_forest_ratio": 0.6094,
+    "min_watershed_ratio": 0.5315,
+    "passed_all_gates": true,
+    "substrates_extinct": 0,
+    "surviving_peers": 9,
+    "taboo_epochs": 0,
+    "unmaking_epochs": 83
+  }
+]

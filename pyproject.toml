@@ -1,0 +1,13 @@
+[project]
+name = "scicyber-monorepo-workspace"
+version = "2.1.0"
+description = "Workspace root for scicyber-monorepo V2 hardened core"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = [
+    "core/tier0_glyphlang/tests",
+    "core/tier1_scicyber/tests",
+    "core/tier2_shamanic_harness/tests",
+    "apps/dialectic-lab/tests",
+]

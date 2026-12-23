@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "glyphlang"
+version = "2.1.0"
+description = "Tier 0 pure-stdlib hashing, strict RFC 8032 Ed25519, causal contracts, and GL-HONEST-06"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]

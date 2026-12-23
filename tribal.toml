@@ -1,0 +1,41 @@
+# Unified local-first circle configuration for Tier 3 apps
+[harness]
+epoch_max_turns = 12
+kula_flag_threshold = 0.25
+ftle_target_low = 0.45
+ftle_target_high = 0.65
+ouro_kv_unmaking_tokens = 3072
+demurrage_bps = 250
+
+[models.qwen4_35b]
+provider = "openai_compat"
+base_url = "http://127.0.0.1:8081/v1"
+api_key = "local-none"
+model = "Qwen4-35B-A3B"
+role = "peer"
+
+[models.pixel_gemma4]
+provider = "openai_compat"
+base_url = "http://127.0.0.1:8080/v1"   # Bridge via: adb forward tcp:8080 tcp:8080
+api_key = "local-none"
+model = "gemma4"
+role = "peer"
+
+[models.ouro_verifier]
+provider = "ouro_pytorch"
+model_id = "ByteDance/Ouro-2.6B-Thinking"
+device = "cuda"
+dtype = "float16"
+layer_start = 16
+layer_end = 36
+role = "peer"
+
+[models.ouro_trickster]
+provider = "ouro_pytorch"
+model_id = "ByteDance/Ouro-1.4B"
+device = "cuda"
+dtype = "float16"
+layer_start = 8
+layer_end = 20
+steering_vector = "sweeps/ouro_analogical.pt"
+role = "trickster"

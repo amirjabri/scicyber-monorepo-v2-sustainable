@@ -1,0 +1,18 @@
+id: kung_hxaro_risk_pooling
+source:
+  database: "eHRAF / D-PLACE"
+  society_id: "EA_Aa1"
+  ocm_codes: ["431_gift_giving", "476_mutual_aid"]
+taxonomy:
+  failure_mode: "resource_shock_collapse"
+  topology: "delayed_reciprocity_graph"
+  trigger: "threshold_trigger"
+  actuation: "risk_pooling"
+formalism:
+  state_vars: ["node_surplus", "bilateral_debt_age", "shock_flag"]
+  update_rule: "Transfer surplus from healthy donors above survival_floor to highest-need peer."
+  bound_invariant: "donor_surplus_after >= survival_floor (enforced by project_dt_cbf)"
+falsifier:
+  stress_scenario: "regional_drought_shock"
+  baseline: "isolated_spot_reserves"
+  success_metric: "node_survival_rate > baseline by >= 0.20 over 30 epochs"
