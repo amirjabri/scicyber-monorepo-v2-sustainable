@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "singing-circle"
+version = "2.2.0"
+description = "Tier 3: the V1 Daykeeper World hub, its seven-seat Singing Circle and the native Vulkan stage"
+requires-python = ">=3.11"
+dependencies = [
+    "glyphlang>=2.1.0",
+    "scicyber>=2.1.0",
+    "shamanic-engine>=2.1.0",
+]
+
+[project.optional-dependencies]
+server = ["fastapi>=0.110", "uvicorn>=0.27", "websockets>=12"]
+stage = ["wgpu>=0.33,<0.34", "rendercanvas>=2.6,<4", "glfw>=2.6,<3", "numpy>=1.26,<3"]
+audio = ["sounddevice>=0.5,<0.6"]
+all = [
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+    "websockets>=12",
+    "wgpu>=0.33,<0.34",
+    "rendercanvas>=2.6,<4",
+    "glfw>=2.6,<3",
+    "numpy>=1.26,<3",
+    "sounddevice>=0.5,<0.6",
+]
+
+[project.scripts]
+singing-stage = "singing_circle.stage.__main__:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"singing_circle.stage.shaders" = ["*.wgsl"]

@@ -1,0 +1,188 @@
+"""shamanic_engine (Tier 2) — the deterministic world, its people and its songs.
+
+May import ``glyphlang``, ``scicyber`` and ``PyYAML``. No FastAPI, no websockets,
+no PyTorch: this tier is the simulation, not the transport.
+"""
+
+from __future__ import annotations
+
+from .adapter import glyphlang_truth_validator, snapshot_to_topology
+from .config import BalanceConfig, ConfigError, load_balance_config
+from .contracts import (
+    ENVIRONMENT_SEAT,
+    PARTICIPANT_SEATS,
+    PHASE_PRIORITY,
+    SEAT_COUNT,
+    TRICKSTER_SEAT,
+    DownwardCue,
+    HecdeTelemetry,
+    PerceptualFrame,
+    RitualPhase,
+    SeatRole,
+    SeatSignal,
+    seat_role,
+)
+from .engine import ShamanicRitualEngine
+from .glyph_grammar import (
+    DEFAULT_INERTIA_ETA,
+    DEFAULT_LIGATURE_CONTRACTION,
+    DEFAULT_VITALITY_FLOOR,
+    LEXICON_SCHEMA,
+    GlyphGrammarConfig,
+    GlyphGrammarEngine,
+    GlyphGrammarFrame,
+    Tier1Glyph,
+    Tier2Bridge,
+    Tier3Myth,
+    bridge_transition_entropy,
+    canonical_cycle_rotation,
+    compute_myth_seal,
+    discover_cycles,
+    discover_directed_cycles,
+    find_cycles,
+    generational_drift,
+    inertia_damped_drift,
+    lexicon_from_dict,
+    lexicon_to_dict,
+    load_lexicon,
+    myth_seal_payload,
+    myth_seal_sha256,
+    normalize_cycle,
+    save_lexicon_atomic,
+    seal_myth_cycle,
+    transition_entropy,
+    verify_myth_seal,
+)
+from .hecde_bridge import HecdeBridge, HecdeBridgeConfig, HecdeBridgeResult
+from .interleaving import (
+    InterleavingConfig,
+    InterleavingResult,
+    directed_echo_weights,
+    dulugu_ganalan_interleaving,
+    evaluate_interleaving,
+    hocketing_complementarity,
+)
+from .lattice import Biome, LatticeState
+from .lattice import advance as advance_lattice
+from .meme_ecology import (
+    NORMS,
+    CovenantRegistry,
+    MemeState,
+    norm_eff_dim,
+)
+from .meme_ecology import advance as advance_memes
+from .role_reversal import (
+    RoleReversalConfig,
+    RoleReversalDecision,
+    RoleReversalState,
+    advance_role_reversal,
+    gini_coefficient,
+)
+from .synthetic_tribe import (
+    SCENARIOS,
+    Autopilot,
+    Drought,
+    Hocket,
+    Soloist,
+    SyntheticTribeScenario,
+    scenario_frames,
+)
+from .trust_graph import TrustGraph
+from .trust_graph import advance as advance_trust
+from .unmaking import (
+    UnmakingConfig,
+    UnmakingDecision,
+    UnmakingState,
+    advance_unmaking,
+)
+from .world import WorldRunner, canonical, sha256_text
+
+__version__ = "0.3.0"
+
+__all__ = [
+    "DEFAULT_INERTIA_ETA",
+    "DEFAULT_LIGATURE_CONTRACTION",
+    "DEFAULT_VITALITY_FLOOR",
+    "ENVIRONMENT_SEAT",
+    "LEXICON_SCHEMA",
+    "NORMS",
+    "PARTICIPANT_SEATS",
+    "PHASE_PRIORITY",
+    "SCENARIOS",
+    "SEAT_COUNT",
+    "TRICKSTER_SEAT",
+    "Autopilot",
+    "BalanceConfig",
+    "Biome",
+    "ConfigError",
+    "CovenantRegistry",
+    "DownwardCue",
+    "Drought",
+    "GlyphGrammarConfig",
+    "GlyphGrammarEngine",
+    "GlyphGrammarFrame",
+    "HecdeBridge",
+    "HecdeBridgeConfig",
+    "HecdeBridgeResult",
+    "HecdeTelemetry",
+    "Hocket",
+    "InterleavingConfig",
+    "InterleavingResult",
+    "LatticeState",
+    "MemeState",
+    "PerceptualFrame",
+    "RitualPhase",
+    "RoleReversalConfig",
+    "RoleReversalDecision",
+    "RoleReversalState",
+    "SeatRole",
+    "SeatSignal",
+    "ShamanicRitualEngine",
+    "Soloist",
+    "SyntheticTribeScenario",
+    "Tier1Glyph",
+    "Tier2Bridge",
+    "Tier3Myth",
+    "TrustGraph",
+    "UnmakingConfig",
+    "UnmakingDecision",
+    "UnmakingState",
+    "WorldRunner",
+    "__version__",
+    "advance_lattice",
+    "advance_memes",
+    "advance_role_reversal",
+    "advance_trust",
+    "advance_unmaking",
+    "bridge_transition_entropy",
+    "canonical",
+    "canonical_cycle_rotation",
+    "compute_myth_seal",
+    "directed_echo_weights",
+    "discover_cycles",
+    "discover_directed_cycles",
+    "dulugu_ganalan_interleaving",
+    "evaluate_interleaving",
+    "find_cycles",
+    "generational_drift",
+    "gini_coefficient",
+    "glyphlang_truth_validator",
+    "hocketing_complementarity",
+    "inertia_damped_drift",
+    "lexicon_from_dict",
+    "lexicon_to_dict",
+    "load_balance_config",
+    "load_lexicon",
+    "myth_seal_payload",
+    "myth_seal_sha256",
+    "norm_eff_dim",
+    "normalize_cycle",
+    "save_lexicon_atomic",
+    "scenario_frames",
+    "seal_myth_cycle",
+    "seat_role",
+    "sha256_text",
+    "snapshot_to_topology",
+    "transition_entropy",
+    "verify_myth_seal",
+]

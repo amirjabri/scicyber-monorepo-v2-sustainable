@@ -1,0 +1,89 @@
+schema_version: "1.0"
+preset_name: "goldilocks_v1"
+
+ecology:
+  allee_cliff: 0.30
+  regrowth_rate: 0.14
+  carrying_capacity: 1.00
+  spoilage_rate: 0.28
+  # M3: food is produced, not only redistributed. Per-day yield is
+  # harvest_rate times ecological health, so a biome below the Allee cliff
+  # cannot harvest its way out of collapse.
+  harvest_rate: 0.10
+  famine_threshold: 0.40
+
+social:
+  fiedler_cut_threshold: 0.35
+  ego_drift_rate: 0.03
+  feast_trust_gain: 0.08
+  hoard_asymmetry_penalty: 0.12
+
+meme_ecology:
+  replicator_dt: 0.18
+  inter_biome_diffusion: 0.06
+  wayeb_synergy_boost: 0.35
+
+concrescence:
+  weights: [0.28, 0.24, 0.24, 0.24]
+  ema_alpha: 0.30
+  trecena_min_positive_days: 10
+  trecena_min_net_growth: 0.04
+  trecena_min_d_eff: 2.40
+
+monte_carlo_targets:
+  min_survival_rate: 0.35
+  max_survival_rate: 0.60
+  min_crisis_rate: 0.15
+  max_crisis_rate: 0.35
+
+# --- additions required by Milestone 2 (relief mechanics, meme fitness, covenant)
+# .clinerules forbids hardcoding tuning constants in .py, so these live here too.
+relief:
+  relief_rate: 0.25
+  header_keep: 0.05
+
+meme_fitness:
+  feast_surplus_bonus: 0.60
+  vault_full_bonus: 0.60
+  baseline: 1.00
+
+covenant:
+  clash_compatibility: -0.45
+  sacred_compatibility: 0.35
+  clash_threshold: 0.10
+
+# --- additions required by Milestone 4 (The Singing Circle analyzer)
+# Every analyzer/trust coefficient is balance data, so it lives here and is
+# loaded through shamanic_engine/config.py. Room transport settings (capacity,
+# clocks, reconnect grace) are Tier 3 ServerConfig, not world tuning.
+circle:
+  window_beats: 16
+  interlock_gap_min: 1
+  interlock_gap_max: 4
+  interlock_optimal_min: 2
+  interlock_optimal_max: 3
+  interlock_grace_beats: 1
+  interlock_grace_weight: 0.50
+  complementary_steps: [2, 3]
+  fracture_density: 0.60
+  habit_entropy_max: 0.35
+  dominance_threshold: 0.45
+  damping_balance_max: 0.70
+  damping_depth: 0.60
+  damping_min_gain: 0.35
+  interlock_trust_gain: 0.02
+  fracture_trust_penalty: 0.02
+  dominance_trust_penalty: 0.01
+  warn_trust_gain: 0.02
+  bridge_gain: 0.10
+  max_notes_per_seat_per_window: 8
+  max_glyphs_per_seat_per_window: 1
+  draft_full_trust: 0.60
+  draft_rhythm_trust: 0.35
+  stage_max_updates_per_window: 32
+  # M5.4: autonomous Trickster while Seat 6 has no human. The activation
+  # threshold is a prior-window max-seat share; the Habit branch additionally
+  # requires the analyzer's motif-monotony flag.
+  trickster_dominance_threshold: 0.70
+  trickster_habit_trigger: true
+  trickster_injected_steps: 3
