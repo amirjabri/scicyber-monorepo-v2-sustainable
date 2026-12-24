@@ -33,11 +33,27 @@ fn rot(a: f32) -> mat2x2<f32> {
     return mat2x2<f32>(c, -s, s, c);
 }
 
-fn fold_dihedral(z: vec3<f32>, folds: f32) -> vec3<f32> {
-    if (folds < 3.0) { z.x = abs(z.x); }
-    else if (folds < 5.0) { z.xy = abs(z.xy); }
-    else if (folds < 9.0) { z.xy = abs(z.xy); z.xz = rot(0.785398) * z.xz; }
-    else { z = abs(z); z.xz = rot(0.523599) * z.xz; }
+fn fold_dihedral(z_in: vec3<f32>, folds: f32) -> vec3<f32> {
+    // WGSL function parameters are immutable and swizzles are not assignable,
+    // so fold a local copy component-by-component (identical math).
+    var z = z_in;
+    if (folds < 3.0) {
+        z.x = abs(z.x);
+    } else if (folds < 5.0) {
+        z.x = abs(z.x);
+        z.y = abs(z.y);
+    } else if (folds < 9.0) {
+        z.x = abs(z.x);
+        z.y = abs(z.y);
+        let rxz = rot(0.785398) * vec2<f32>(z.x, z.z);
+        z.x = rxz.x;
+        z.z = rxz.y;
+    } else {
+        z = abs(z);
+        let rxz = rot(0.523599) * vec2<f32>(z.x, z.z);
+        z.x = rxz.x;
+        z.z = rxz.y;
+    }
     return z;
 }
 
@@ -49,8 +65,15 @@ fn distance_estimate(p: vec3<f32>, folds: f32, depth: f32) -> f32 {
     for (var i = 0; i < 6; i = i + 1) {
         z = fold_dihedral(z, folds);
         z = z - vec3<f32>(1.0, 0.6, 0.4);
-        if (i % 2 == 0) { z.xz = rot_even * z.xz; }
-        else { z.xy = rot_odd * z.xy; }
+        if (i % 2 == 0) {
+            let rxz = rot_even * vec2<f32>(z.x, z.z);
+            z.x = rxz.x;
+            z.z = rxz.y;
+        } else {
+            let rxy = rot_odd * vec2<f32>(z.x, z.y);
+            z.x = rxy.x;
+            z.y = rxy.y;
+        }
         scale = scale * 1.35;
     }
     return (length(z) - 0.08 * depth) / scale;

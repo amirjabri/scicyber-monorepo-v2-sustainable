@@ -69,5 +69,7 @@ fn spore_step(@builtin(global_invocation_id) gid: vec3<u32>) {
     vel = vel + swirl * (trust - 0.5) * 0.0004;
     vel = vel + vec2<f32>(u.u4.w, u.u4.x) * 0.0003;
     let pos = fract(sp.xy + vel * 0.0016 + vec2<f32>(-0.5 / f32(dims.x), -0.5 / f32(dims.y)));
-    spores_out[gid.x] = vec4<f32>(pos, vel * 0.995, 1.0);
+    // Spore layout is vec4(pos.xy, vel.xy): both sp.xy and sp.zw are consumed
+    // above and the storage/read-back stride is 4 floats per spore.
+    spores_out[gid.x] = vec4<f32>(pos, vel * 0.995);
 }

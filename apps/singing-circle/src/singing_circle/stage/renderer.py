@@ -127,7 +127,13 @@ def build_pipelines(device: Any, target_format: str) -> dict[str, Any]:
         ],
     )
     spore_layout0 = _layout(
-        device, [_uniform_entry(0, compute), _storage_entry(1, compute)]
+        device,
+        [
+            _uniform_entry(0, compute),
+            _storage_entry(1, compute),
+            # `spore_step` samples `kene_in` (textureDimensions + sample_cell).
+            _texture_entry(2, compute),
+        ],
     )
     spore_layout1 = _layout(
         device,
@@ -288,18 +294,21 @@ class KeneSim:
             for _ in range(2)
         ]
         self.views = [texture.create_view() for texture in self.textures]
-        buffer_usage = wgpu.BufferUsage.STORAGE | wgpu.BufferUsage.COPY_SRC | wgpu.BufferUsage.COPY_DST
+        buffer_usage = (
+            wgpu.BufferUsage.STORAGE
+            | wgpu.BufferUsage.UNIFORM
+            | wgpu.BufferUsage.COPY_SRC
+            | wgpu.BufferUsage.COPY_DST
+        )
         self.uniform_buf = device.create_buffer(size=STAGE_UNIFORM_BYTES, usage=buffer_usage)
         self.score_buf = device.create_buffer(size=896, usage=buffer_usage)
         self.trust_buf = device.create_buffer(size=196, usage=buffer_usage)
         self.spore_bufs = [
             device.create_buffer(size=self.spores * 16, usage=buffer_usage) for _ in range(2)
         ]
-        map_usage = (
-            wgpu.BufferUsage.MAP_READ
-            | wgpu.BufferUsage.COPY_DST
-            | wgpu.BufferUsage.COPY_SRC
-        )
+        # Readback staging: `queue.read_buffer` copies from these buffers into
+        # its own mapped staging, so they need COPY_SRC (not MAP_READ).
+        map_usage = wgpu.BufferUsage.COPY_SRC | wgpu.BufferUsage.COPY_DST
         self.spore_staging = device.create_buffer(size=self.spores * 16, usage=map_usage)
         self.kene_stride = ((self.size * 8 + 255) // 256) * 256
         self.kene_staging = device.create_buffer(
@@ -364,6 +373,7 @@ class KeneSim:
             entries=[
                 wgpu.BindGroupEntry(binding=0, resource=self.uniform_buf),
                 wgpu.BindGroupEntry(binding=1, resource=self.score_buf),
+                wgpu.BindGroupEntry(binding=2, resource=self.views[target]),
             ],
         )
         spore_one = self.device.create_bind_group(
