@@ -32,3 +32,10 @@ make check      # AST lint + dual-seed deterministic tests (PYTHONHASHSEED=0 & r
 make bench      # 1,000-epoch adversarial benchmark: 4 architectures (baselines, ablation, shamanic core)
                 # with identical mega-droughts/defector wave and taboo/scarcity coverage gates
 ```
+
+## Architecture & Vibe-Coding Docs
+
+* [`AGENTS.md`](AGENTS.md) — persistent vibe-coding constitution, tier law and the pre-commit verification gate (mirrored in `.clinerules`).
+* [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — frozen 4-tier architecture guide and runtime dataflow.
+* [`docs/LEXICON_UBO_SPEC.md`](docs/LEXICON_UBO_SPEC.md) — 2,880-byte visual-language UBO and procedural grammar spec.
+* [`docs/FALSIFICATION_PROTOCOL.md`](docs/FALSIFICATION_PROTOCOL.md) — empirical falsification protocol.
