@@ -9,6 +9,7 @@ sanitized, and free of wall-clock/random state.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import sys
@@ -16,6 +17,15 @@ from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, Self
 
+from glyphlang import AnalogicalGlyph, ClayTablet
+from shamanic_engine import (
+    VERDICT_BAD_MAP,
+    VERDICT_DIVERGENT,
+    VERDICT_PASS,
+    AnalogyVerdict,
+    epistemic_solidity,
+    project_analogical_lexicon,
+)
 from singing_circle.daykeeper import canonical_json_bytes
 from singing_circle._engine.tribe import (
     SCENARIOS,
@@ -23,6 +33,7 @@ from singing_circle._engine.tribe import (
     RitualPhase,
     ShamanicRitualEngine,
 )
+from singing_circle.stage.lexicon_uniforms import pack_projection_ubo
 
 TRACE_RECORD_FIELDS: tuple[str, ...] = (
     "step",
@@ -48,6 +59,28 @@ TRACE_RECORD_FIELDS: tuple[str, ...] = (
 )
 CRITICAL_FTLE_BAND = 0.02
 PHASE_NAMES: tuple[str, ...] = tuple(phase.value for phase in RitualPhase)
+LEXICON_PROJECTION_RECORD_FIELDS: tuple[str, ...] = (
+    "phase_label",
+    "honest_passed",
+    "verdict_code",
+    "loop_contraction",
+    "solidity",
+    "jitter_amp",
+    "kula_circulation_ratio",
+    "rupture_count",
+    "mirror_component_count",
+    "mirror_monolinear",
+    "kintsugi_gold",
+    "n_glyphs",
+    "n_bridges",
+    "n_myths",
+    "ubo_bytes",
+    "ubo_sha256",
+)
+_PROJECTION_DEMO_ALIASES: tuple[str, ...] = (
+    "lexicon_projection",
+    "lexicon-projection",
+)
 
 
 def _finite(value: object, default: float = 0.0) -> float:
@@ -312,6 +345,203 @@ def summarize_trace(records: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
     }
 
 
+def _projection_demo_analogies() -> tuple[AnalogicalGlyph, ...]:
+    """Two deterministic analogical glyphs shared by all three demo phases."""
+    return (
+        AnalogicalGlyph(
+            source_domain="river_meander",
+            target_domain="arterial_flow",
+            shared_invariant="branching transport conserves flux",
+            variable_map=(
+                ("bed_load", "plaque_deposition"),
+                ("bank_erosion", "vessel_wall_shear"),
+            ),
+            falsifier=(
+                "if plaque deposition fails to track bed load in flume trials "
+                "the map is void"
+            ),
+        ),
+        AnalogicalGlyph(
+            source_domain="firebreak",
+            target_domain="immune_checkpoint",
+            shared_invariant="culled corridors slow front propagation",
+            variable_map=(
+                ("fuel_gap", "checkpoint_density"),
+                ("wind_shift", "cytokine_gradient"),
+            ),
+            falsifier=(
+                "if checkpoint density fails to predict front speed in culture "
+                "assays the map is void"
+            ),
+        ),
+    )
+
+
+def _projection_demo_tablets(
+    analogies: Sequence[AnalogicalGlyph],
+) -> tuple[ClayTablet, ...]:
+    """Two surviving Tier-0 ``ClayTablet`` epochs for myth slots 1..2."""
+    digests = tuple(analogy.digest() for analogy in analogies)
+    return (
+        ClayTablet(
+            epoch=1,
+            prev_tablet_digest="",
+            surviving_glyph_digests=(digests[0],),
+            invariant_summary="branching flux conservation",
+            mean_kula_ratio=0.62,
+            mean_ftle=0.14,
+        ),
+        ClayTablet(
+            epoch=2,
+            prev_tablet_digest="demo-epoch-1",
+            surviving_glyph_digests=digests,
+            invariant_summary="branching flux and corridor culling",
+            mean_kula_ratio=0.78,
+            mean_ftle=0.06,
+        ),
+    )
+
+
+def _projection_phase_specs() -> tuple[dict[str, Any], ...]:
+    """The three canonical ``lexicon_projection`` demo phases."""
+    return (
+        {
+            "label": "a_verified_contraction",
+            "verdicts": (
+                AnalogyVerdict(
+                    honest_passed=True,
+                    loop_contraction=-0.72,
+                    verdict_code=VERDICT_PASS,
+                ),
+                AnalogyVerdict(
+                    honest_passed=True,
+                    loop_contraction=-0.64,
+                    verdict_code=VERDICT_PASS,
+                ),
+            ),
+            "kula_circulation_ratio": 0.82,
+            "rupture_count": 0,
+            "seed_digest": "phase1-demo-a",
+            "kintsugi_gold": False,
+            "ritual_phase_id": 1.0,
+            "epoch_progress": 0.20,
+            "steering_alpha_l1": 0.10,
+            "steering_alpha_l2": 0.05,
+            "kuramoto_order_r": 0.92,
+        },
+        {
+            "label": "b_rejected_divergence",
+            "verdicts": (
+                AnalogyVerdict(
+                    honest_passed=False,
+                    loop_contraction=0.42,
+                    verdict_code=VERDICT_DIVERGENT,
+                ),
+                AnalogyVerdict(
+                    honest_passed=False,
+                    loop_contraction=0.31,
+                    verdict_code=VERDICT_BAD_MAP,
+                ),
+            ),
+            "kula_circulation_ratio": 0.31,
+            "rupture_count": 2,
+            "seed_digest": "phase1-demo-b",
+            "kintsugi_gold": False,
+            "ritual_phase_id": 3.0,
+            "epoch_progress": 0.55,
+            "steering_alpha_l1": 0.15,
+            "steering_alpha_l2": 0.05,
+            "kuramoto_order_r": 0.35,
+        },
+        {
+            "label": "c_kintsugi_repair",
+            "verdicts": (
+                AnalogyVerdict(
+                    honest_passed=True,
+                    loop_contraction=-0.68,
+                    verdict_code=VERDICT_PASS,
+                    kintsugi_gold=True,
+                    steered_l12=True,
+                ),
+                AnalogyVerdict(
+                    honest_passed=True,
+                    loop_contraction=-0.58,
+                    verdict_code=VERDICT_PASS,
+                    kintsugi_gold=True,
+                ),
+            ),
+            "kula_circulation_ratio": 0.71,
+            "rupture_count": 0,
+            "seed_digest": "phase1-demo-c",
+            "kintsugi_gold": True,
+            "ritual_phase_id": 5.0,
+            "epoch_progress": 0.90,
+            "steering_alpha_l1": 0.20,
+            "steering_alpha_l2": 0.10,
+            "kuramoto_order_r": 0.88,
+        },
+    )
+
+
+def run_lexicon_projection_demo(
+    *,
+    trace_path: str | Path = "lexicon_projection.trace.jsonl",
+    time_s: float = 0.0,
+) -> list[dict[str, Any]]:
+    """Run the three-phase ``lexicon_projection`` demo into canonical JSONL.
+
+    a: verified contracting PASS + monolinear mirror weave;
+    b: rejected / diverging FAIL -> dashed wireframe + split mirror curve;
+    c: third-party Kintsugi gold repair (gold bridges + restored weave).
+    Records carry the packed 2,880-byte UBO SHA-256 (never raw bytes).
+    """
+    analogies = _projection_demo_analogies()
+    tablets = _projection_demo_tablets(analogies)
+    records: list[dict[str, Any]] = []
+    with TraceWriter(Path(trace_path)) as writer:
+        for spec in _projection_phase_specs():
+            verdicts = spec["verdicts"]
+            projection = project_analogical_lexicon(
+                analogies,
+                verdicts=verdicts,
+                tablets=tablets,
+                kula_circulation_ratio=float(spec["kula_circulation_ratio"]),
+                rupture_count=int(spec["rupture_count"]),
+                seed_digest=str(spec["seed_digest"]),
+                steering_alpha_l1=float(spec["steering_alpha_l1"]),
+                steering_alpha_l2=float(spec["steering_alpha_l2"]),
+                kuramoto_order_r=float(spec["kuramoto_order_r"]),
+                ritual_phase_id=float(spec["ritual_phase_id"]),
+                epoch_progress=float(spec["epoch_progress"]),
+            )
+            ubo = pack_projection_ubo(projection, time_s=_finite(time_s, 0.0))
+            lead = verdicts[0]
+            solidity, jitter = epistemic_solidity(
+                lead.loop_contraction, lead.honest_passed
+            )
+            record = {
+                "phase_label": str(spec["label"]),
+                "honest_passed": bool(lead.honest_passed),
+                "verdict_code": int(lead.verdict_code),
+                "loop_contraction": round(float(lead.loop_contraction), 6),
+                "solidity": round(float(solidity), 6),
+                "jitter_amp": round(float(jitter), 6),
+                "kula_circulation_ratio": projection.kula_circulation_ratio,
+                "rupture_count": projection.rupture_count,
+                "mirror_component_count": int(projection.mirror_curve.component_count),
+                "mirror_monolinear": bool(projection.mirror_curve.is_monolinear),
+                "kintsugi_gold": bool(spec["kintsugi_gold"]),
+                "n_glyphs": projection.n_glyphs,
+                "n_bridges": projection.n_bridges,
+                "n_myths": projection.n_myths,
+                "ubo_bytes": len(ubo),
+                "ubo_sha256": hashlib.sha256(ubo).hexdigest(),
+            }
+            writer.write_record(record)
+            records.append(record)
+    return records
+
+
 def run_synthetic_scenario(
     name: str,
     *,
@@ -362,6 +592,12 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="output trace.jsonl path",
     )
+    parser.add_argument(
+        "--lexicon-projection",
+        dest="lexicon_projection",
+        action="store_true",
+        help="run the 3-phase LexiconProjection visual demo",
+    )
     return parser
 
 
@@ -369,6 +605,26 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     name = args.scenario or args.scenario_pos or "hocket"
     trace_path = args.trace_path or args.trace_pos or f"{str(name).lower()}.trace.jsonl"
+    if bool(getattr(args, "lexicon_projection", False)) or (
+        str(name).lower() in _PROJECTION_DEMO_ALIASES
+    ):
+        demo_path = args.trace_path or args.trace_pos or "lexicon_projection.trace.jsonl"
+        try:
+            demo_records = run_lexicon_projection_demo(trace_path=demo_path)
+        except (ValueError, TypeError, OSError) as exc:
+            print(f"daykeeper-glass-box: {exc}", file=sys.stderr)
+            return 2
+        summary = {
+            "n_phases": len(demo_records),
+            "phase_labels": [record["phase_label"] for record in demo_records],
+            "mirror_component_counts": [
+                record["mirror_component_count"] for record in demo_records
+            ],
+            "ubo_bytes": [record["ubo_bytes"] for record in demo_records],
+            "ubo_sha256": [record["ubo_sha256"] for record in demo_records],
+        }
+        print(canonical_json_bytes(summary).decode("utf-8"))
+        return 0
     try:
         records = run_synthetic_scenario(
             name, steps=args.steps, dt=args.dt, trace_path=trace_path
@@ -383,6 +639,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 __all__ = [
     "CRITICAL_FTLE_BAND",
+    "LEXICON_PROJECTION_RECORD_FIELDS",
     "PHASE_NAMES",
     "TRACE_RECORD_FIELDS",
     "TraceWriter",
@@ -391,6 +648,7 @@ __all__ = [
     "cue_to_trace_record",
     "main",
     "read_trace_jsonl",
+    "run_lexicon_projection_demo",
     "run_synthetic_scenario",
     "summarize_trace",
 ]

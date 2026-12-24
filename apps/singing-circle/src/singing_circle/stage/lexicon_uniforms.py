@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from singing_circle._engine.tribe import DownwardCue
+from shamanic_engine import LexiconProjection
 
 UBO_TOTAL_BYTES = 2880
 GLOBALS_BYTES = 64
@@ -67,6 +68,33 @@ FLAG_HONEST_GATE_PASSED = 2
 FLAG_UNBLOCKED = 4
 FLAG_LINEAGE_BLOOM_ACTIVE = 8
 FLAG_TRICKSTER_ACTIVE = 16
+#: Phase-1 ``LexiconProjection`` mode tag.  ``pack_lexicon_ubo`` (V1) only ever
+#: sets bits 1..16, so bit 32 uniquely marks a projection-packed UBO and lets
+#: ``glyph_lexicon.wgsl`` branch without touching V1 rendering.
+FLAG_PROJECTION_MODE = 32
+FLAG_TABOO_HUSH = 64
+
+#: Exact ``(existing WGSL field, projection channel)`` order of the 16-float
+#: globals block written by :func:`pack_projection_ubo`.  ``mean_depth_norm`` is
+#: IR-only (per-glyph ``depth_norm`` travels in glyph word ``v2``).
+PROJECTION_GLOBAL_BINDINGS: tuple[tuple[str, str], ...] = (
+    ("timing.x", "time_s"),
+    ("timing.y", "mean_solidity"),
+    ("timing.z", "global_jitter"),
+    ("timing.w", "honest_pass_ratio"),
+    ("dynamics.x", "mean_contraction_norm"),
+    ("dynamics.y", "kula_circulation_ratio"),
+    ("dynamics.z", "epoch_progress"),
+    ("dynamics.w", "steering_alpha_l1"),
+    ("counts.x", "active_glyphs"),
+    ("counts.y", "active_bridges"),
+    ("counts.z", "active_myths"),
+    ("counts.w", "flags"),
+    ("phase_swap.x", "ritual_phase_id"),
+    ("phase_swap.y", "governance_regime_id"),
+    ("phase_swap.z", "kuramoto_order_r"),
+    ("phase_swap.w", "steering_alpha_l2"),
+)
 
 PHASE_CODES: Mapping[str, float] = {
     "emergence": 0.0,
@@ -84,6 +112,10 @@ def _finite(value: object, default: float = 0.0) -> float:
     except (TypeError, ValueError):
         return default
     return number if math.isfinite(number) else default
+
+
+def _unit(value: object, default: float = 0.0) -> float:
+    return max(0.0, min(1.0, _finite(value, default)))
 
 
 def _pair(value: object, default: tuple[float, float] = (0.0, 0.0)) -> tuple[float, float]:
@@ -622,12 +654,68 @@ def unpack_lexicon_ubo(data: bytes) -> UnpackedLexicon:
     return UnpackedLexicon(globals_block, glyphs, bridges, myths)
 
 
+def pack_projection_ubo(
+    projection: LexiconProjection, *, time_s: float = 0.0
+) -> bytes:
+    """Pack one ``LexiconProjection`` into the existing 2,880-byte lexicon UBO.
+
+    The WGSL struct is unchanged; only the *interpretation* of the same words
+    differs (tagged by ``FLAG_PROJECTION_MODE`` in ``counts.w``).  Globals follow
+    :data:`PROJECTION_GLOBAL_BINDINGS`; glyph/bridge/myth slots are written in
+    ``docs/LEXICON_UBO_SPEC.md`` word order (``v0..v2`` / ``v0..v3``) at the
+    existing offsets/sizes (48 B / 48 B / 64 B).  ``mean_depth_norm`` is IR-only.
+    """
+    if not isinstance(projection, LexiconProjection):
+        raise TypeError("projection must be a LexiconProjection")
+    flags = FLAG_PROJECTION_MODE
+    if bool(projection.taboo_hush_active):
+        flags |= FLAG_TABOO_HUSH
+    globals_words = (
+        _finite(time_s, 0.0),
+        _unit(projection.mean_solidity),
+        _unit(projection.global_jitter),
+        _unit(projection.honest_pass_ratio),
+        _unit(projection.mean_contraction_norm),
+        _unit(projection.kula_circulation_ratio),
+        _unit(projection.epoch_progress),
+        _unit(projection.steering_alpha_l1),
+        float(min(MAX_GLYPHS, projection.n_glyphs)),
+        float(min(MAX_BRIDGES, projection.n_bridges)),
+        float(min(MAX_MYTHS, projection.n_myths)),
+        float(flags),
+        _finite(projection.ritual_phase_id, 0.0),
+        _finite(projection.governance_regime_id, 0.0),
+        _unit(projection.kuramoto_order_r),
+        _unit(projection.steering_alpha_l2),
+    )
+    buffer = bytearray(UBO_TOTAL_BYTES)
+    struct.pack_into("<16f", buffer, GLOBALS_OFFSET, *globals_words)
+    for slot, glyph in enumerate(projection.glyphs[:MAX_GLYPHS]):
+        offset = GLYPHS_OFFSET + slot * GLYPH_SLOT_BYTES
+        words = tuple(_finite(value, 0.0) for value in glyph.flatten())
+        struct.pack_into("<12f", buffer, offset, *words)
+    for slot, bridge in enumerate(projection.bridges[:MAX_BRIDGES]):
+        offset = BRIDGES_OFFSET + slot * BRIDGE_SLOT_BYTES
+        words = tuple(_finite(value, 0.0) for value in bridge.flatten())
+        struct.pack_into("<12f", buffer, offset, *words)
+    for slot, myth in enumerate(projection.myths[:MAX_MYTHS]):
+        offset = MYTHS_OFFSET + slot * MYTH_SLOT_BYTES
+        words = tuple(_finite(value, 0.0) for value in myth.flatten())
+        struct.pack_into("<16f", buffer, offset, *words)
+    raw = bytes(buffer)
+    if len(raw) != UBO_TOTAL_BYTES:
+        raise AssertionError("lexicon UBO size invariant violated")
+    return raw
+
+
 __all__ = [
     "BRIDGES_OFFSET",
     "BRIDGE_SLOT_BYTES",
     "FLAG_CBF_INTERVENED",
     "FLAG_HONEST_GATE_PASSED",
     "FLAG_LINEAGE_BLOOM_ACTIVE",
+    "FLAG_PROJECTION_MODE",
+    "FLAG_TABOO_HUSH",
     "FLAG_TRICKSTER_ACTIVE",
     "FLAG_UNBLOCKED",
     "GLOBALS_BYTES",
@@ -642,6 +730,7 @@ __all__ = [
     "MYTHS_OFFSET",
     "MYTH_SLOT_BYTES",
     "PHASE_CODES",
+    "PROJECTION_GLOBAL_BINDINGS",
     "SLOT_BYTES",
     "SLOT_COUNTS",
     "SLOT_OFFSETS",
@@ -664,5 +753,6 @@ __all__ = [
     "Tier3MythGpu",
     "UnpackedLexicon",
     "pack_lexicon_ubo",
+    "pack_projection_ubo",
     "unpack_lexicon_ubo",
 ]

@@ -458,7 +458,7 @@ class TestPortedDaykeeperLexiconAndGlassBoxPy(unittest.TestCase):
         myth_fields = dict(_wgsl_struct_fields(source, "Tier3MythGpu"))
         for field_name in (
             "centroid_xy", "radius", "vertex_count", "winding_q", "generation",
-            "cohesion_lambda2", "crystallinity", "active",
+            "cohesion_lambda2", "crystallinity", "active_q",
         ):
             assert field_name in myth_fields
         for pattern in (
@@ -500,7 +500,10 @@ class TestPortedDaykeeperLexiconAndGlassBoxPy(unittest.TestCase):
         assert myth_offsets == {
             "centroid_xy": 0, "radius": 8, "vertex_count": 12, "winding_q": 16,
             "generation": 20, "cohesion_lambda2": 24, "crystallinity": 28,
-            "active": 32, "entropy_h": 36, "_pad0": 40, "_pad1": 44,
+            # `active` is a WGSL reserved keyword (naga), hence `active_q` here;
+            # the byte offset (32) and the Python field `Tier3MythGpu.active`
+            # are unchanged.
+            "active_q": 32, "entropy_h": 36, "_pad0": 40, "_pad1": 44,
             "reserved": 48,
         }
         uniform_size, _align, uniform_offsets = layouts["LexiconUniforms"]
