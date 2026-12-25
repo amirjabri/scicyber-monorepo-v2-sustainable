@@ -67,6 +67,8 @@ class LatentGeometryAssessment:
     manifold_y: float
     is_anomalous: bool
     model_digest: str
+    #: Phase 6: optional per-node surprise attribution ``(node_id, surprise)``.
+    node_surprises: tuple[tuple[str, float], ...] = ()
 
     def __post_init__(self) -> None:
         for field_name in (
@@ -84,6 +86,23 @@ class LatentGeometryAssessment:
             raise TypeError("is_anomalous must be a bool")
         if not isinstance(self.model_digest, str):
             raise TypeError("model_digest must be a string")
+        node_surprises = self.node_surprises
+        if not isinstance(node_surprises, tuple):
+            raise TypeError("node_surprises must be a tuple of (node_id, surprise)")
+        for index, entry in enumerate(node_surprises):
+            if not isinstance(entry, tuple) or len(entry) != 2:
+                raise TypeError(
+                    f"node_surprises[{index}] must be a (node_id, surprise) tuple"
+                )
+            node_id, surprise = entry
+            if not isinstance(node_id, str) or not node_id.strip():
+                raise ValueError(f"node_surprises[{index}][0] must be a non-empty str")
+            if isinstance(surprise, bool) or not isinstance(surprise, (int, float)):
+                raise TypeError(f"node_surprises[{index}][1] must be a real number")
+            if not math.isfinite(float(surprise)):
+                raise ValueError(f"node_surprises[{index}][1] must be finite")
+            if float(surprise) < 0.0:
+                raise ValueError(f"node_surprises[{index}][1] must be non-negative")
 
 
 @runtime_checkable

@@ -1,0 +1,284 @@
+{
+  "checkpoint_path": "/home/aj/projects/scicyber-monorepo-v2-sustainable/sweeps/general_jepa_v1.pt",
+  "config": {
+    "basis_seed_digest": "scicyber-general-graph-jepa-v1",
+    "horizons": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "iqe_component_size": 8,
+    "iqe_num_components": 16,
+    "latent_dim": 64,
+    "max_actors": 16,
+    "max_commons": 6,
+    "mlp_ratio": 2,
+    "num_heads": 4,
+    "num_layers": 4,
+    "predictor_blocks": 3,
+    "predictor_hidden_dim": 128,
+    "quasimetric_hidden_dim": 128,
+    "sigreg_num_knots": 17,
+    "sigreg_num_slices": 256,
+    "sigreg_t_max": 3.0,
+    "token_dim": 128
+  },
+  "metrics": {
+    "asymmetry_target_gt_1_5x": true,
+    "candidate_screening_wasted_retry_reduction": {
+      "admitted_indices": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "n_candidates": 6,
+      "retries_with_screen": 2,
+      "retries_without_screen": 2,
+      "wasted_retry_reduction": 0
+    },
+    "held_out_n12_zero_shot_lead_time": {
+      "mean_lead_time_epochs": 22.0,
+      "n_actors_held_out": 12,
+      "n_scored": 3,
+      "trajectories": [
+        {
+          "first_anomaly_epoch": 9,
+          "lead_time_epochs": 25,
+          "onset_epoch": 34,
+          "seed": "heldout-0"
+        },
+        {
+          "first_anomaly_epoch": 9,
+          "lead_time_epochs": 20,
+          "onset_epoch": 29,
+          "seed": "heldout-1"
+        },
+        {
+          "first_anomaly_epoch": 9,
+          "lead_time_epochs": 21,
+          "onset_epoch": 30,
+          "seed": "heldout-2"
+        }
+      ]
+    },
+    "multi_domain_quasimetric_asymmetry_ratio": 1.576136,
+    "node_surprise_top1_accuracy": {
+      "hits": 80,
+      "target_actor": "a00",
+      "top1_accuracy": 0.6504,
+      "total": 123
+    },
+    "notes": {
+      "asymmetry_ratio": "d_IQE(collapsed -> healthy) / d_IQE(healthy -> collapsed) over the calibrated healthy/crash latent anchors; target > 1.5x.",
+      "node_top1": "Fraction of held-out N=12 hub-capture transitions where the highest per-node surprise belongs to the monopolizing actor a00.",
+      "tc_sigreg_residual_eigenvalue_floor": "Eigenvalues of the covariance of temporally centered residuals r_t = z_t - mean_window(z) (window offsets 0,1,2,4,8,16).",
+      "zero_shot_lead_time": "Held-out N=12 trajectories with drought at epoch 20 plus hub capture; onset = first epoch with mean commons stock < 0.38."
+    },
+    "surprise_threshold": 2.210084,
+    "tc_sigreg_residual_eigenvalue_floor": {
+      "max": 18.069433,
+      "median": 2.491e-05,
+      "min": -2.2e-07,
+      "n_residuals": 384.0
+    }
+  },
+  "model_digest": "8dfcfbf8e4d16ed2",
+  "parameter_count": 842202,
+  "phase": "6A",
+  "training": {
+    "held_out_size": 12,
+    "loss_curve": [
+      {
+        "asymmetry_ratio": 2.699636,
+        "boundary": 0.0,
+        "deep_supervision": 0.123873,
+        "latent_std_mean": 0.048361,
+        "pred": 0.005315,
+        "quasimetric": 0.850063,
+        "step": 20.0,
+        "tc_sigreg": 19.236626,
+        "total": 1.19205
+      },
+      {
+        "asymmetry_ratio": 2.780528,
+        "boundary": 0.0,
+        "deep_supervision": 0.055622,
+        "latent_std_mean": 0.037259,
+        "pred": 0.002399,
+        "quasimetric": 0.844043,
+        "step": 40.0,
+        "tc_sigreg": 19.249926,
+        "total": 1.181468
+      },
+      {
+        "asymmetry_ratio": 3.357617,
+        "boundary": 0.0,
+        "deep_supervision": 0.027777,
+        "latent_std_mean": 0.023508,
+        "pred": 0.001146,
+        "quasimetric": 0.831465,
+        "step": 60.0,
+        "tc_sigreg": 19.271992,
+        "total": 1.17539
+      },
+      {
+        "asymmetry_ratio": 2.572885,
+        "boundary": 0.0,
+        "deep_supervision": 0.025937,
+        "latent_std_mean": 0.043835,
+        "pred": 0.001688,
+        "quasimetric": 0.763357,
+        "step": 80.0,
+        "tc_sigreg": 19.246578,
+        "total": 1.15745
+      },
+      {
+        "asymmetry_ratio": 3.545087,
+        "boundary": 0.0,
+        "deep_supervision": 0.066158,
+        "latent_std_mean": 0.216698,
+        "pred": 0.015147,
+        "quasimetric": 0.255213,
+        "step": 100.0,
+        "tc_sigreg": 17.280006,
+        "total": 0.949566
+      },
+      {
+        "asymmetry_ratio": 3.171198,
+        "boundary": 0.0,
+        "deep_supervision": 0.191416,
+        "latent_std_mean": 0.600107,
+        "pred": 0.108186,
+        "quasimetric": 0.331258,
+        "step": 120.0,
+        "tc_sigreg": 11.528385,
+        "total": 0.786562
+      },
+      {
+        "asymmetry_ratio": 2.816405,
+        "boundary": 0.0,
+        "deep_supervision": 0.132613,
+        "latent_std_mean": 0.560052,
+        "pred": 0.148004,
+        "quasimetric": 0.142335,
+        "step": 140.0,
+        "tc_sigreg": 10.154494,
+        "total": 0.704574
+      },
+      {
+        "asymmetry_ratio": 2.698464,
+        "boundary": 0.0,
+        "deep_supervision": 0.503068,
+        "latent_std_mean": 0.690244,
+        "pred": 0.400097,
+        "quasimetric": 0.196362,
+        "step": 160.0,
+        "tc_sigreg": 8.493252,
+        "total": 0.924157
+      },
+      {
+        "asymmetry_ratio": 2.582983,
+        "boundary": 0.0,
+        "deep_supervision": 0.814256,
+        "latent_std_mean": 0.803239,
+        "pred": 0.502302,
+        "quasimetric": 0.179197,
+        "step": 180.0,
+        "tc_sigreg": 7.402124,
+        "total": 0.998633
+      },
+      {
+        "asymmetry_ratio": 2.255706,
+        "boundary": 0.0,
+        "deep_supervision": 0.657307,
+        "latent_std_mean": 0.960087,
+        "pred": 0.646707,
+        "quasimetric": 0.210331,
+        "step": 200.0,
+        "tc_sigreg": 6.361241,
+        "total": 1.083083
+      },
+      {
+        "asymmetry_ratio": 1.690713,
+        "boundary": 0.0,
+        "deep_supervision": 0.341496,
+        "latent_std_mean": 0.817538,
+        "pred": 0.696661,
+        "quasimetric": 0.174066,
+        "step": 220.0,
+        "tc_sigreg": 6.969391,
+        "total": 1.122797
+      },
+      {
+        "asymmetry_ratio": 1.549257,
+        "boundary": 0.0,
+        "deep_supervision": 0.715699,
+        "latent_std_mean": 0.999812,
+        "pred": 0.321673,
+        "quasimetric": 0.197633,
+        "step": 240.0,
+        "tc_sigreg": 6.926141,
+        "total": 0.788958
+      },
+      {
+        "asymmetry_ratio": 1.757888,
+        "boundary": 0.0,
+        "deep_supervision": 0.351512,
+        "latent_std_mean": 0.939782,
+        "pred": 0.554649,
+        "quasimetric": 0.165614,
+        "step": 260.0,
+        "tc_sigreg": 6.357656,
+        "total": 0.949086
+      },
+      {
+        "asymmetry_ratio": 1.70888,
+        "boundary": 0.0,
+        "deep_supervision": 0.575311,
+        "latent_std_mean": 0.971465,
+        "pred": 0.798247,
+        "quasimetric": 0.140488,
+        "step": 280.0,
+        "tc_sigreg": 8.338715,
+        "total": 1.307835
+      },
+      {
+        "asymmetry_ratio": 1.664636,
+        "boundary": 0.0,
+        "deep_supervision": 0.833397,
+        "latent_std_mean": 1.082887,
+        "pred": 0.449085,
+        "quasimetric": 0.198953,
+        "step": 300.0,
+        "tc_sigreg": 5.893551,
+        "total": 0.876841
+      },
+      {
+        "asymmetry_ratio": 1.588065,
+        "boundary": 0.0,
+        "deep_supervision": 0.646633,
+        "latent_std_mean": 0.327352,
+        "pred": 0.345778,
+        "quasimetric": 0.360112,
+        "step": 320.0,
+        "tc_sigreg": 14.247698,
+        "total": 1.212855
+      }
+    ],
+    "n_snapshots": 6200,
+    "n_trajectories": 35,
+    "seed": 0,
+    "steps": 320,
+    "train_sizes": [
+      5,
+      6,
+      7,
+      9,
+      10
+    ],
+    "wall_time_harvest_s": 26.84,
+    "wall_time_train_s": 90.48
+  }
+}
