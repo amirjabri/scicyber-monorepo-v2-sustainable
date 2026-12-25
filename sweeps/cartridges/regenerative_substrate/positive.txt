@@ -1,0 +1,16 @@
+Harvest rates are capped below the carrying capacity so the watershed can regenerate each season.
+Fields alternate with fallow rest cycles keyed to soil recovery rather than annual budget targets.
+A taboo closes the fishery as soon as the stock falls below its release threshold and reopens only at recovery.
+Closed-loop nutrient cycling returns leftovers to the soil so nothing accumulates as waste.
+Slow-rotating polycultures buffer against shock years better than a single high-yield crop.
+Erosion budgets are checked before extraction permits are issued.
+Restoring a degraded forest takes decades, so the plan is measured in generations, not quarters.
+Extraction pauses whenever the substrate is near its tipping point, even if demand is high.
+Longevity is the goal: the same productivity sustained across centuries beats a short burst.
+Hysteresis prevents rapid reopen-close flapping: the release threshold sits above the lock threshold.
+Seed banks are held in common so a single bad season does not destroy the next planting.
+Energy returns on investment are tracked so that extraction never costs more energy than it yields.
+Watershed and forest stocks are monitored together because failures cascade across substrates.
+Demurrage on idle stores nudges surplus toward active use and prevents hoarding.
+Regeneration windows are enforced by the circle, not left to individual goodwill.
+A degraded stock is left entirely alone until it crosses the recovery threshold.

@@ -39,3 +39,34 @@ layer_start = 8
 layer_end = 20
 steering_vector = "sweeps/ouro_analogical.pt"
 role = "trickster"
+
+# Phase 3: Ouro-Thinking profile (gfx900: float16 ONLY - never bfloat16 / "auto").
+[models.thinking_1_4b]
+provider = "ouro_pytorch"
+model_id = "ByteDance/Ouro-1.4B-Thinking"
+device = "cuda"
+dtype = "float16"
+total_ut_steps = 4
+early_exit_threshold = 1.0
+temperature = 1.0
+top_p = 0.7
+max_new_tokens = 512
+use_cache = false
+layer_start = 8
+layer_end = 20
+role = "peer"
+
+# [models.thinking_2_6b]
+# provider = "ouro_pytorch"
+# model_id = "ByteDance/Ouro-2.6B-Thinking"
+# device = "cuda"
+# dtype = "float16"
+# total_ut_steps = 4
+# early_exit_threshold = 1.0
+# temperature = 1.0
+# top_p = 0.7
+# max_new_tokens = 512
+# use_cache = false
+# layer_start = 16
+# layer_end = 36
+# role = "peer"

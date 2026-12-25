@@ -9,11 +9,13 @@ Requires: torch + transformers==4.54.1 (must be < 4.56.0).
 from __future__ import annotations
 
 import json
+import re
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterator, Mapping
 
+from dialectic_lab.cassette import JsonlCassettePort
 from glyphlang import (
     ActorId,
     LatentLoopTelemetry,
@@ -31,6 +33,60 @@ except ImportError:
 
 SteeringScheduleLike = RecurrentSteeringSchedule | MultiAxisSteeringSchedule
 
+# --- Ouro-Thinking harness defaults (AGENTS.md Phase 3 / gfx900) -----------
+DEFAULT_TOTAL_UT_STEPS = 4
+DEFAULT_EARLY_EXIT_THRESHOLD = 1.0
+DEFAULT_TEMPERATURE = 1.0
+DEFAULT_TOP_P = 0.7
+DEFAULT_MAX_NEW_TOKENS = 512
+DEFAULT_USE_CACHE = False
+
+#: Explicit `` reasoning`` trace split before JSON / GL-HONEST-06 parsing.
+_THINK_RE = re.compile(r"\u003cthink\u003e(.*?)\u003c/think\u003e", re.DOTALL)
+
+
+def split_think_and_answer(text: str) -> tuple[str, str]:
+    """Split an Ouro-Thinking trace from its final payload.
+
+    Returns ``(thinking_trace, answer_payload)``; the raw thinking trace is
+    archived in cassette metadata and never fed to the JSON / GL-HONEST-06
+    parser.
+    """
+    raw = str(text)
+    blocks = _THINK_RE.findall(raw)
+    thinking = "\n".join(block.strip() for block in blocks if block.strip()).strip()
+    answer = _THINK_RE.sub("", raw).strip()
+    return thinking, answer
+
+
+def _resolve_dtype(dtype_name: str) -> Any:
+    """Resolve the model dtype; bfloat16 / 'auto' are forbidden on gfx900."""
+    if torch is None:
+        raise RuntimeError("torch is required to resolve a model dtype")
+    name = str(dtype_name or "float16").strip().lower()
+    if name in ("bfloat16", "bf16", "auto"):
+        name = "float16"
+    dtype = getattr(torch, name, None)
+    if dtype is None:
+        raise ValueError(f"unsupported dtype_name: {dtype_name!r}")
+    return dtype
+
+
+def _keep_rope_fp32(model: Any) -> int:
+    """Cast rotary RoPE buffers/params back to FP32 (gfx900 fp16 overflow guard)."""
+    if torch is None:
+        return 0
+    touched = 0
+    for name, param in model.named_parameters():
+        if ("rotary" in name or "inv_freq" in name) and param.is_floating_point():
+            param.data = param.data.to(torch.float32)
+            touched += 1
+    for name, buf in model.named_buffers():
+        if ("rotary" in name or "inv_freq" in name) and buf.is_floating_point():
+            buf.data = buf.data.to(torch.float32)
+            touched += 1
+    return touched
+
 
 def _schedule_axis_weights(schedule: SteeringScheduleLike) -> tuple[tuple[str, float], ...]:
     if isinstance(schedule, MultiAxisSteeringSchedule):
@@ -44,6 +100,7 @@ class OuroTurnOutput:
     telemetry: LatentLoopTelemetry
     prompt_tokens: int
     completion_tokens: int
+    thinking: str = ""
 
 
 class _LoopHookState:
@@ -103,10 +160,11 @@ class OuroPyTorchLoopPort:
 
     def __init__(
         self,
-        model_id: str = "ByteDance/Ouro-1.4B",
+        model_id: str = "ByteDance/Ouro-1.4B-Thinking",
         *,
         device: str = "cuda",
         dtype_name: str = "float16",
+        early_exit_threshold: float = DEFAULT_EARLY_EXIT_THRESHOLD,
         steering_bank: Mapping[str, Mapping[int, Any]] | None = None,
         cassette_path: Path | None = None,
     ) -> None:
@@ -116,8 +174,9 @@ class OuroPyTorchLoopPort:
             )
         self.model_id = model_id
         self.device = torch.device(device)
-        self.dtype = getattr(torch, dtype_name)
+        self.dtype = _resolve_dtype(dtype_name)
         self.cassette_path = cassette_path
+        self.early_exit_threshold = float(early_exit_threshold)
 
         self.tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
         self.model = AutoModelForCausalLM.from_pretrained(
@@ -127,11 +186,17 @@ class OuroPyTorchLoopPort:
             trust_remote_code=True,
         ).to(self.device)
         self.model.eval()
+        # gfx900: fp16 rotary buffers overflow; keep RoPE maths in FP32.
+        self.rope_buffers_fp32 = _keep_rope_fp32(self.model)
+        if hasattr(self.model.config, "early_exit_threshold"):
+            self.model.config.early_exit_threshold = self.early_exit_threshold
 
         self.backbone = self.model.model
         self.num_layers = len(self.backbone.layers)
         self.hidden_size = int(self.model.config.hidden_size)
-        self.total_ut_steps = int(getattr(self.model.config, "total_ut_steps", 4))
+        self.total_ut_steps = int(
+            getattr(self.model.config, "total_ut_steps", DEFAULT_TOTAL_UT_STEPS)
+        )
 
         self._steering_bank: dict[str, dict[int, Any]] = {}
         if steering_bank:
@@ -155,6 +220,20 @@ class OuroPyTorchLoopPort:
             raise RuntimeError("torch is required to load .pt steering vectors")
         raw = torch.load(path, map_location="cpu", weights_only=True)
         return {int(k): v for k, v in raw.items()}
+
+    def _encode_prompt(self, prompt: str) -> Any:
+        """Tokenize with the model chat template (``add_generation_prompt``) when present."""
+        tokenizer = self.tokenizer
+        chat_template = getattr(tokenizer, "chat_template", None)
+        if chat_template:
+            rendered = tokenizer.apply_chat_template(
+                [{"role": "user", "content": prompt}],
+                tokenize=False,
+                add_generation_prompt=True,
+            )
+            if isinstance(rendered, str) and rendered:
+                return tokenizer(rendered, return_tensors="pt").to(self.device)
+        return tokenizer(prompt, return_tensors="pt").to(self.device)
 
     def _blend_layer_vector(
         self, layer_idx: int, axis_weights: tuple[tuple[str, float], ...]
@@ -249,53 +328,62 @@ class OuroPyTorchLoopPort:
         prompt: str,
         schedule: SteeringScheduleLike,
         *,
-        max_new_tokens: int = 384,
-        temperature: float = 0.0,
+        max_new_tokens: int = DEFAULT_MAX_NEW_TOKENS,
+        temperature: float = DEFAULT_TEMPERATURE,
+        top_p: float = DEFAULT_TOP_P,
+        use_cache: bool = DEFAULT_USE_CACHE,
     ) -> OuroTurnOutput:
         with torch.inference_mode():
-            encoded = self.tokenizer(prompt, return_tensors="pt").to(self.device)
+            encoded = self._encode_prompt(prompt)
             prompt_tokens = int(encoded["input_ids"].shape[1])
             gen_kwargs: dict[str, Any] = {
-                "max_new_tokens": max_new_tokens,
+                "max_new_tokens": int(max_new_tokens),
                 "do_sample": temperature > 0.0,
                 "pad_token_id": self.tokenizer.eos_token_id,
-                "use_cache": True,
+                "use_cache": bool(use_cache),
             }
             if temperature > 0.0:
-                gen_kwargs["temperature"] = temperature
+                gen_kwargs["temperature"] = float(temperature)
+                gen_kwargs["top_p"] = float(top_p)
             with self._attach_loop_hooks(schedule) as hook_state:
                 out_ids = self.model.generate(**encoded, **gen_kwargs)
 
         new_tokens = out_ids[0, prompt_tokens:]
-        text = self.tokenizer.decode(new_tokens, skip_special_tokens=True)
+        raw_text = self.tokenizer.decode(new_tokens, skip_special_tokens=True)
+        thinking, answer = split_think_and_answer(raw_text)
         telemetry = hook_state.finalize_telemetry(
             kv_tokens_used=prompt_tokens + int(new_tokens.shape[0])
         )
         result = OuroTurnOutput(
-            text=text,
+            text=answer,
             telemetry=telemetry,
             prompt_tokens=prompt_tokens,
             completion_tokens=int(new_tokens.shape[0]),
+            thinking=thinking,
         )
         if self.cassette_path is not None:
-            self.cassette_path.parent.mkdir(parents=True, exist_ok=True)
-            with self.cassette_path.open("a", encoding="utf-8") as fh:
-                fh.write(
-                    json.dumps(
-                        {
-                            "model_id": self.model_id,
-                            "prompt": prompt,
-                            "axis_weights": [list(aw) for aw in _schedule_axis_weights(schedule)],
-                            "loop_alphas": list(schedule.loop_alphas),
-                            "output_text": result.text,
-                            "mean_loop_deltas": list(telemetry.mean_loop_deltas),
-                            "mean_effective_depth": telemetry.mean_effective_depth,
-                            "kv_tokens_used": telemetry.kv_tokens_used,
-                        },
-                        sort_keys=True,
-                    )
-                    + "\n"
-                )
+            JsonlCassettePort(self.cassette_path).record(
+                {
+                    "model_id": self.model_id,
+                    "prompt": prompt,
+                    "axis_weights": [list(aw) for aw in _schedule_axis_weights(schedule)],
+                    "loop_alphas": list(schedule.loop_alphas),
+                    "output_text": raw_text,
+                    "answer_text": answer,
+                    "metadata": {
+                        "thinking_trace": thinking,
+                        "thinking_chars": len(thinking),
+                        "answer_chars": len(answer),
+                        "use_cache": bool(use_cache),
+                        "temperature": float(temperature),
+                        "top_p": float(top_p),
+                        "early_exit_threshold": self.early_exit_threshold,
+                    },
+                    "mean_loop_deltas": list(telemetry.mean_loop_deltas),
+                    "mean_effective_depth": telemetry.mean_effective_depth,
+                    "kv_tokens_used": telemetry.kv_tokens_used,
+                }
+            )
         return result
 
     def propose(
@@ -308,8 +396,9 @@ class OuroPyTorchLoopPort:
         out = self.generate_turn(
             str(context.get("prompt", "")),
             schedule,
-            max_new_tokens=int(context.get("max_new_tokens", 384)),
-            temperature=float(context.get("temperature", 0.0)),
+            max_new_tokens=int(context.get("max_new_tokens", DEFAULT_MAX_NEW_TOKENS)),
+            temperature=float(context.get("temperature", DEFAULT_TEMPERATURE)),
+            top_p=float(context.get("top_p", DEFAULT_TOP_P)),
         )
         try:
             parsed = json.loads(out.text.strip())

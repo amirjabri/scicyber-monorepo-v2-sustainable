@@ -1,0 +1,16 @@
+Map a river meander to arterial blood flow with explicit variables: bed load to plaque, bank erosion to wall shear.
+State the shared invariant: branching transport conserves flux; falsify if plaque fails to track bed load in flume trials.
+Analogy: fire break corridors map to immune checkpoint density, with variables fuel gap to checkpoint density.
+Cross-domain claim with a variable map and a measurable falsifier beats metaphor that cannot be tested.
+The structural correspondence is narrow and declared; other features are explicitly excluded.
+If the predicted correlation fails over twenty trials, the mapping is rejected.
+Compare mycorrhizal nutrient transfer to microgrid dispatch via surplus nodes and stress thresholds.
+Name the source domain, target domain and the observable that would make the mapping false.
+Structural isomorphism: 3-cycle circulation in gift rings maps to cyclic review routing.
+Each mapped variable has a measurable counterpart and a stated domain of validity.
+The analogy predicts a new experiment that neither domain alone suggested.
+The falsifier is specific enough to be run by someone who disagrees with the analogy.
+Borrowed pattern: hysteresis in soils maps to stormwater buffer activation thresholds.
+State uncertainty: the mapping is provisional and survives only while the falsifier is not observed.
+Use two independent domains to triangulate the invariant rather than a single poetic resemblance.
+The model is rejected when its variable map stops predicting the target measurement.

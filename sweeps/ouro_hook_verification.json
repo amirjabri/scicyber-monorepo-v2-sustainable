@@ -1,0 +1,49 @@
+{
+  "completion_tokens": 1,
+  "device": "cpu",
+  "dtype": "torch.float32",
+  "early_exit_gate_fires": 4,
+  "expected_ut_steps": 4,
+  "forward_seconds": 13.5483,
+  "gpu_name": null,
+  "logits_finite": true,
+  "model": "ByteDance/Ouro-1.4B-Thinking",
+  "ok": true,
+  "peak_vram_gb": 0.0,
+  "rope_buffers_fp32": 1,
+  "steering_schedule": {
+    "layer_end": 20,
+    "layer_start": 8,
+    "loop_alphas": [
+      0.35,
+      0.35,
+      0.0,
+      0.0
+    ],
+    "loops_1_2_steered": [
+      true,
+      true
+    ],
+    "loops_3_4_locked_zero": [
+      true,
+      true
+    ]
+  },
+  "telemetry": {
+    "kv_tokens_used": 53,
+    "mean_effective_depth": 2.8714,
+    "mean_loop_deltas": [
+      0.238656,
+      0.75381,
+      0.819557
+    ]
+  },
+  "tokens_per_second": 0.071,
+  "trace": {
+    "answer_chars": 0,
+    "answer_preview": "",
+    "helper_agrees": true,
+    "thinking_chars": 0,
+    "thinking_preview": ""
+  }
+}

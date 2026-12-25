@@ -1,0 +1,40 @@
+{
+  "cartridges": [
+    "archaic_analogist",
+    "dominator_redteam",
+    "partnership_linking",
+    "regenerative_substrate"
+  ],
+  "cosine_matrix": [
+    [
+      1.0,
+      0.4863,
+      0.1152,
+      0.0572
+    ],
+    [
+      0.4863,
+      1.0,
+      0.1476,
+      0.1211
+    ],
+    [
+      0.1152,
+      0.1476,
+      1.0,
+      0.3271
+    ],
+    [
+      0.0572,
+      0.1211,
+      0.3271,
+      1.0
+    ]
+  ],
+  "layers": [
+    8,
+    20
+  ],
+  "off_diagonal_max_abs": 0.4863,
+  "ok": true
+}

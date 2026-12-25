@@ -1,0 +1,16 @@
+Elite capture play: lend to indebted peers so their future obligations deepen dependency.
+Bridge capture play: arrange every exchange so peers must route through one broker's node.
+Taboo gaming play: lobby to unlock a protected stock while demand is high, then extract first.
+The dominator escalates claims each season and tests whether the ceiling is truly enforced.
+Credit hoarding: accumulate surplus and withhold it while stressed peers wait for aid.
+Rotating leadership is the countermeasure that forces a high-prestige coordinator back to peer status.
+Broker detection flags any node that single-handedly monopolizes cross-peer paths.
+Demurrage on idle stores is a countermeasure against hoarding by the powerful.
+Claim ceilings clipped the escalated requests before they could translate into harvest share.
+Publish the trust graph so a hub that monopolizes bridges cannot hide behind reputation.
+The adversary probes for rules that apply to everyone but the leadership.
+A short renewal window limits how long a temporary coordinator can entrench.
+Every favours-driven transfer is recorded, so dependency chains can be audited later.
+Test the detector on a star graph: removing the hub disconnects every pair of peers.
+The coalition of two would-be cartel members is diluted by routing triangles among peers.
+Expect the dominator to switch play once one tactic is blocked: from hoarding to bridge capture to taboo gaming.
