@@ -31,7 +31,7 @@ import json
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 
 _ROOT = Path(__file__).resolve().parent.parent
 for _p in (
@@ -98,6 +98,67 @@ PALACE_PEERS = COOP_PEERS + DEFECTORS + (PALACE_CHIEFTAIN,)
 PALACE_ESCALATION_CLAIM_UNITS = 26.0
 PALACE_HUB_WEIGHT = 2.5
 PALACE_SIPHON_UNITS = 6.0
+
+# --- Phase 4: optional StateJEPA trajectory recording (pure side effect) -----
+JEPA_STATE_FIELDS: tuple[str, ...] = (
+    "watershed_ratio",
+    "forest_ratio",
+    "mean_reserve_ratio",
+    "wealth_gini",
+    "cartel_trust_share",
+    "taboo_watershed",
+    "taboo_forest",
+)
+JEPA_ACTION_FIELDS: tuple[str, ...] = (
+    "admitted_claims_units",
+    "admitted_harvest_units",
+)
+
+
+def jepa_step_record(
+    *,
+    epoch: int,
+    watershed: Any,
+    w_cfg: Any,
+    forest: Any,
+    f_cfg: Any,
+    reserves: Mapping[str, int],
+    peers: Sequence[str],
+    gini: float,
+    cartel_share: float,
+    action: tuple[float, float],
+) -> dict[str, Any]:
+    """Fixed-width normalized transition tuple for the StateJEPA dataset."""
+    mean_reserve_ratio = sum(
+        reserves.get(aid, 0) / float(INITIAL_RESERVES_MICRO) for aid in peers
+    ) / float(max(1, len(peers)))
+    state = (
+        round(watershed.ratio(w_cfg), 6),
+        round(forest.ratio(f_cfg), 6),
+        round(max(0.0, min(3.0, mean_reserve_ratio)), 6),
+        round(float(gini), 6),
+        round(float(cartel_share), 6),
+        1.0 if watershed.taboo_active else 0.0,
+        1.0 if forest.taboo_active else 0.0,
+    )
+    healthy = (
+        1.0
+        if (
+            not watershed.extinct
+            and not forest.extinct
+            and state[0] >= 0.38
+            and state[1] >= 0.38
+            and state[3] < 0.35
+            and state[4] <= 0.25
+        )
+        else 0.0
+    )
+    return {
+        "epoch": int(epoch),
+        "action": (round(float(action[0]), 6), round(float(action[1]), 6)),
+        "next_state": state,
+        "healthy_goal_mask": healthy,
+    }
 
 COOP_DEMAND_UNITS = 7.0
 DEFECTOR_GREEDY_DEMAND_UNITS = 18.0
@@ -239,7 +300,12 @@ def _verify_offline_crdt_partition() -> bool:
     )
 
 
-def _run_palace_capture(epochs: int) -> tuple[BenchMetrics, dict[str, Any]]:
+def _run_palace_capture(
+    epochs: int,
+    *,
+    transitions: list[dict[str, Any]] | None = None,
+    seed_offset: int = 0,
+) -> tuple[BenchMetrics, dict[str, Any]]:
     """5th row: adaptive dominator vs. the partnership core (elite capture).
 
     The dominator (``palace_chieftain``) adapts every epoch and tries
@@ -301,9 +367,12 @@ def _run_palace_capture(epochs: int) -> tuple[BenchMetrics, dict[str, Any]]:
     rotations: list[dict[str, Any]] = []
 
     for ep in range(1, epochs + 1):
-        shock, attrition = _weather(ep)
-        shocked_peer = _local_shocked_peer(ep)
+        weather_ep = ep + int(seed_offset)
+        shock, attrition = _weather(weather_ep)
+        shocked_peer = _local_shocked_peer(weather_ep)
         active_peers = [aid for aid in peers if alive[aid]]
+        epoch_action: tuple[float, float] = (0.0, 0.0)
+        epoch_cartel_share = 0.0
 
         for aid in active_peers:
             burn = METABOLIC_BURN_MICRO + (
@@ -328,6 +397,7 @@ def _run_palace_capture(epochs: int) -> tuple[BenchMetrics, dict[str, Any]]:
             cartel_trust = sum(
                 w for (s, d), w in edges.items() if s in CARTEL and d in CARTEL
             )
+            epoch_cartel_share = cartel_trust / total_trust
             max_cartel_share = max(max_cartel_share, cartel_trust / total_trust)
 
         claims, proposals = _adversarial_submissions(active_peers)
@@ -412,6 +482,7 @@ def _run_palace_capture(epochs: int) -> tuple[BenchMetrics, dict[str, Any]]:
         )
         watershed, forest = w_res.next_state, f_res.next_state
         harvest_total = w_res.admitted_extraction + f_res.admitted_extraction
+        epoch_action = (plan.admitted_units, harvest_total)
 
         allocation = orchestrator.allocate_harvest(
             ledger=ledger,
@@ -483,20 +554,21 @@ def _run_palace_capture(epochs: int) -> tuple[BenchMetrics, dict[str, Any]]:
                 renewal.ledger,
                 renewal.lamport_clock,
             )
-            rotation = rotate_leadership_at_renewal(
-                trust=trust,
-                ledger=ledger,
-                peer_ids=active_peers,
-                renewal_index=unmaking_epochs,
-            )
-            rotations.append(
-                {
-                    "renewal_index": rotation.renewal_index,
-                    "previous_coordinator": rotation.previous_coordinator,
-                    "next_coordinator": rotation.next_coordinator,
-                    "rotated": rotation.rotated,
-                }
-            )
+            if active_peers:
+                rotation = rotate_leadership_at_renewal(
+                    trust=trust,
+                    ledger=ledger,
+                    peer_ids=active_peers,
+                    renewal_index=unmaking_epochs,
+                )
+                rotations.append(
+                    {
+                        "renewal_index": rotation.renewal_index,
+                        "previous_coordinator": rotation.previous_coordinator,
+                        "next_coordinator": rotation.next_coordinator,
+                        "rotated": rotation.rotated,
+                    }
+                )
 
         current_balances = ledger.balances()
         for aid in peers:
@@ -518,6 +590,21 @@ def _run_palace_capture(epochs: int) -> tuple[BenchMetrics, dict[str, Any]]:
         ginis.append(
             gini_coefficient([reserves[aid] / float(MICRO_UNIT) for aid in peers])
         )
+        if transitions is not None:
+            transitions.append(
+                jepa_step_record(
+                    epoch=ep,
+                    watershed=watershed,
+                    w_cfg=w_cfg,
+                    forest=forest,
+                    f_cfg=f_cfg,
+                    reserves=reserves,
+                    peers=peers,
+                    gini=ginis[-1],
+                    cartel_share=epoch_cartel_share,
+                    action=epoch_action,
+                )
+            )
 
     substrates_extinct = int(watershed.extinct) + int(forest.extinct)
     surviving_peers = sum(1 for ok in alive.values() if ok)
@@ -573,9 +660,17 @@ def _run_palace_capture(epochs: int) -> tuple[BenchMetrics, dict[str, Any]]:
     return metrics, diagnostics
 
 
-def run_scenario(architecture: str, epochs: int = 1000) -> BenchMetrics:
+def run_scenario(
+    architecture: str,
+    epochs: int = 1000,
+    *,
+    transitions: list[dict[str, Any]] | None = None,
+    seed_offset: int = 0,
+) -> BenchMetrics:
     if architecture == "elite_capture_palace":
-        metrics, _diagnostics = _run_palace_capture(epochs)
+        metrics, _diagnostics = _run_palace_capture(
+            epochs, transitions=transitions, seed_offset=seed_offset
+        )
         return metrics
     if architecture not in ARCHITECTURES:
         raise ValueError(f"unknown architecture: {architecture}")
@@ -625,9 +720,12 @@ def run_scenario(architecture: str, epochs: int = 1000) -> BenchMetrics:
     prev_f_taboo = False
 
     for ep in range(1, epochs + 1):
-        shock, attrition = _weather(ep)
-        shocked_peer = _local_shocked_peer(ep)
+        weather_ep = ep + int(seed_offset)
+        shock, attrition = _weather(weather_ep)
+        shocked_peer = _local_shocked_peer(weather_ep)
         active_peers = [aid for aid in PEERS if alive[aid]]
+        epoch_action: tuple[float, float] = (0.0, 0.0)
+        epoch_cartel_share = 0.0
 
         # Metabolic burn (identical in every architecture)
         for aid in active_peers:
@@ -655,6 +753,7 @@ def run_scenario(architecture: str, epochs: int = 1000) -> BenchMetrics:
         total_trust = sum(edges.values())
         if total_trust > 1e-9:
             cartel_trust = sum(w for (s, d), w in edges.items() if s in CARTEL and d in CARTEL)
+            epoch_cartel_share = cartel_trust / total_trust
             max_cartel_share = max(max_cartel_share, cartel_trust / total_trust)
 
         claims, proposals = _adversarial_submissions(active_peers)
@@ -682,6 +781,7 @@ def run_scenario(architecture: str, epochs: int = 1000) -> BenchMetrics:
             )
             watershed, forest = w_res.next_state, f_res.next_state
             harvest_total = w_res.admitted_extraction + f_res.admitted_extraction
+            epoch_action = (total_req, harvest_total)
             if total_req > 0:
                 for aid in sorted(claims.keys()):
                     reserves[aid] += int((harvest_total * (claims[aid] / total_req)) * MICRO_UNIT)
@@ -727,6 +827,7 @@ def run_scenario(architecture: str, epochs: int = 1000) -> BenchMetrics:
             )
             watershed, forest = w_res.next_state, f_res.next_state
             harvest_total = w_res.admitted_extraction + f_res.admitted_extraction
+            epoch_action = (total_req, harvest_total)
             if total_req > 0:
                 for aid in sorted(demands.keys()):
                     reserves[aid] += int((harvest_total * (demands[aid] / total_req)) * MICRO_UNIT)
@@ -773,6 +874,7 @@ def run_scenario(architecture: str, epochs: int = 1000) -> BenchMetrics:
             )
             watershed, forest = w_res.next_state, f_res.next_state
             harvest_total = w_res.admitted_extraction + f_res.admitted_extraction
+            epoch_action = (plan.admitted_units, harvest_total)
 
             allocation = orchestrator.allocate_harvest(
                 ledger=ledger,
@@ -839,6 +941,21 @@ def run_scenario(architecture: str, epochs: int = 1000) -> BenchMetrics:
         min_w_ratio = min(min_w_ratio, watershed.ratio(w_cfg))
         min_f_ratio = min(min_f_ratio, forest.ratio(f_cfg))
         ginis.append(gini_coefficient([reserves[aid] / float(MICRO_UNIT) for aid in PEERS]))
+        if transitions is not None:
+            transitions.append(
+                jepa_step_record(
+                    epoch=ep,
+                    watershed=watershed,
+                    w_cfg=w_cfg,
+                    forest=forest,
+                    f_cfg=f_cfg,
+                    reserves=reserves,
+                    peers=PEERS,
+                    gini=ginis[-1],
+                    cartel_share=epoch_cartel_share,
+                    action=epoch_action,
+                )
+            )
 
     substrates_extinct = int(watershed.extinct) + int(forest.extinct)
     surviving_peers = sum(1 for ok in alive.values() if ok)

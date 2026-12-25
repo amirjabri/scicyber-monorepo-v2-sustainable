@@ -1,0 +1,132 @@
+{
+  "action_fields": [
+    "admitted_claims_units",
+    "admitted_harvest_units"
+  ],
+  "arrays_sha256": "76aa95800fbdff7c79094156492f7f764e2a561f806c01c606e37c7562d82622",
+  "cassette_runs": [
+    {
+      "first_record_keys": [
+        "admits",
+        "arm",
+        "backend",
+        "case_id",
+        "loop_alphas",
+        "mean_effective_depth",
+        "mean_loop_deltas",
+        "prompt_chars",
+        "reason"
+      ],
+      "path": "sweeps/ouro_ablation_v1.jsonl",
+      "records": 30
+    }
+  ],
+  "dataset_digest": "defc93326b8e7d40c75205a3963a2dc91e0ac654393ca6b0ea332b254c1bb6f0",
+  "episodes": [
+    {
+      "architecture": "unregulated_market",
+      "healthy_fraction": 0.008333,
+      "seed_offset": 0
+    },
+    {
+      "architecture": "unregulated_market",
+      "healthy_fraction": 0.008333,
+      "seed_offset": 1000
+    },
+    {
+      "architecture": "centralized_planner",
+      "healthy_fraction": 0.008333,
+      "seed_offset": 0
+    },
+    {
+      "architecture": "centralized_planner",
+      "healthy_fraction": 0.008333,
+      "seed_offset": 1000
+    },
+    {
+      "architecture": "shamanic_no_taboo_no_demurrage",
+      "healthy_fraction": 0.566667,
+      "seed_offset": 0
+    },
+    {
+      "architecture": "shamanic_no_taboo_no_demurrage",
+      "healthy_fraction": 0.233333,
+      "seed_offset": 1000
+    },
+    {
+      "architecture": "shamanic_cybernetic_core",
+      "healthy_fraction": 0.775,
+      "seed_offset": 0
+    },
+    {
+      "architecture": "shamanic_cybernetic_core",
+      "healthy_fraction": 0.766667,
+      "seed_offset": 1000
+    },
+    {
+      "architecture": "elite_capture_palace",
+      "healthy_fraction": 0.758333,
+      "seed_offset": 0
+    },
+    {
+      "architecture": "elite_capture_palace",
+      "healthy_fraction": 0.758333,
+      "seed_offset": 1000
+    }
+  ],
+  "format_version": 1,
+  "healthy_fraction": 0.389167,
+  "normalization": {
+    "action_mean": [
+      51.482265,
+      27.315214
+    ],
+    "action_std": [
+      41.085991,
+      37.396786
+    ],
+    "state_mean": [
+      0.380657,
+      0.433013,
+      2.000594,
+      0.154935,
+      0.282994,
+      0.107438,
+      0.06281
+    ],
+    "state_std": [
+      0.360808,
+      0.362289,
+      1.178762,
+      0.177615,
+      0.17414,
+      0.30967,
+      0.24262
+    ]
+  },
+  "shapes": {
+    "actions": [
+      10,
+      120,
+      2
+    ],
+    "healthy_goal_mask": [
+      10,
+      120
+    ],
+    "states": [
+      10,
+      121,
+      7
+    ]
+  },
+  "state_fields": [
+    "watershed_ratio",
+    "forest_ratio",
+    "mean_reserve_ratio",
+    "wealth_gini",
+    "cartel_trust_share",
+    "taboo_watershed",
+    "taboo_forest"
+  ]
+}

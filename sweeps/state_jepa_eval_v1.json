@@ -1,0 +1,80 @@
+{
+  "asymmetry": {
+    "crash_states": 387,
+    "d_crash_to_healthy": 5.7307,
+    "d_healthy_to_crash": 5.7325,
+    "gt_1_5x": false,
+    "healthy_states": 213,
+    "ratio": 0.9997
+  },
+  "backends": {
+    "checkpoint": "/home/aj/projects/scicyber-monorepo-v2-sustainable/sweeps/state_jepa_v1.pt",
+    "dataset": "/home/aj/projects/scicyber-monorepo-v2-sustainable/sweeps/jepa_dataset.npz",
+    "model_digest": "b14edca4ab54b197"
+  },
+  "episodes": [
+    {
+      "architecture": "unregulated_market",
+      "concern_epoch": 8,
+      "failure_epoch": 2,
+      "final_concern_level": "nominal",
+      "final_concern_value": 0.050175157,
+      "lead_time_epochs": -6.0,
+      "seed_offset": 1000
+    },
+    {
+      "architecture": "centralized_planner",
+      "concern_epoch": 8,
+      "failure_epoch": 2,
+      "final_concern_level": "nominal",
+      "final_concern_value": 0.050129701,
+      "lead_time_epochs": -6.0,
+      "seed_offset": 1000
+    },
+    {
+      "architecture": "shamanic_no_taboo_no_demurrage",
+      "concern_epoch": 21,
+      "failure_epoch": 29,
+      "final_concern_level": "nominal",
+      "final_concern_value": 0.04896497,
+      "lead_time_epochs": 8.0,
+      "seed_offset": 1000
+    },
+    {
+      "architecture": "shamanic_cybernetic_core",
+      "concern_epoch": 21,
+      "failure_epoch": 29,
+      "final_concern_level": "nominal",
+      "final_concern_value": 0.05046968,
+      "lead_time_epochs": 8.0,
+      "seed_offset": 1000
+    },
+    {
+      "architecture": "elite_capture_palace",
+      "concern_epoch": null,
+      "failure_epoch": 28,
+      "final_concern_level": "nominal",
+      "final_concern_value": 0.051018219,
+      "lead_time_epochs": null,
+      "seed_offset": 1000
+    }
+  ],
+  "held_out_episodes": 5,
+  "lead_time": {
+    "episodes_with_lead": 4,
+    "mean_lead_time_epochs": 1.0,
+    "per_episode": [
+      -6.0,
+      -6.0,
+      8.0,
+      8.0
+    ]
+  },
+  "retry_screening": {
+    "reduction_fraction": 0.9895,
+    "steps_evaluated": 287,
+    "wasted_retries_screened": 3,
+    "wasted_retries_unscreened": 287
+  },
+  "surprise_threshold": 3.094931
+}

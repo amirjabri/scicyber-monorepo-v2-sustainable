@@ -14,7 +14,7 @@ import math
 import threading
 from collections import deque
 from dataclasses import dataclass
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Mapping, Sequence
 
 from glyphlang import AnalogicalGlyphError, canonical_sha256, validate_analogical_glyph
 from scicyber import project_dt_cbf
@@ -226,3 +226,27 @@ class DualRateWorker:
             used_fallback=True,
             verdict_reason=f"fallback:{reason}",
         )
+
+    def run_advisory(
+        self,
+        prompt: str,
+        *,
+        screen: Any,
+        state_vec: tuple[float, ...],
+        candidate_actions: Sequence[tuple[float, ...]],
+        concern: Any,
+        slow_propose: Callable[
+            [str, RetryContext], tuple[Mapping[str, Any], Any | None]
+        ],
+    ) -> tuple[DualRateResult, Any]:
+        """Advisory pre-screen first, then run the fast-checked dual-rate loop.
+
+        The screen only ranks candidates; ``run`` still enforces GL-HONEST-06 and
+        DT-CBF on whatever the slow loop returns, so advisory geometry can never
+        bypass the deterministic gates.
+        """
+        screen_result = screen.screen_candidates(
+            state_vec, candidate_actions, concern
+        )
+        result = self.run(prompt, slow_propose)
+        return result, screen_result

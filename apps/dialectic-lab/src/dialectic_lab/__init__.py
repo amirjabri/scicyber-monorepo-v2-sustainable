@@ -10,6 +10,7 @@ from dialectic_lab.dual_rate import (
     fast_dt_cbf_check,
     fast_gl_honest_06_check,
 )
+from dialectic_lab.jepa_advisory import AdvisoryStateJEPAScreen, CandidateScreen
 from dialectic_lab.lexicon_cassette import LexiconProjectionCassette
 from dialectic_lab.ouro_ablation import (
     ABLATION_ARMS,
@@ -34,6 +35,8 @@ from dialectic_lab.sandbox import (
 __all__ = [
     "ABLATION_ARMS",
     "AblationRecord",
+    "AdvisoryStateJEPAScreen",
+    "CandidateScreen",
     "DialecticDomainState",
     "DialecticReducer",
     "DualRateResult",
