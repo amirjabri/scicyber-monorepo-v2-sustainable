@@ -1,0 +1,176 @@
+{
+  "checkpoint_path": "/home/aj/projects/scicyber-monorepo-v2-sustainable/sweeps/general_jepa_v1.pt",
+  "config": {
+    "basis_seed_digest": "scicyber-general-graph-jepa-v1",
+    "horizons": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "iqe_component_size": 8,
+    "iqe_num_components": 16,
+    "latent_dim": 64,
+    "max_actors": 16,
+    "max_commons": 6,
+    "mlp_ratio": 2,
+    "num_heads": 4,
+    "num_layers": 4,
+    "predictor_blocks": 3,
+    "predictor_hidden_dim": 128,
+    "quasimetric_hidden_dim": 128,
+    "sigreg_num_knots": 17,
+    "sigreg_num_slices": 256,
+    "sigreg_t_max": 3.0,
+    "token_dim": 128
+  },
+  "metrics": {
+    "asymmetry_target_gt_1_5x": true,
+    "candidate_screening_retry_reduction": {
+      "admitted_indices": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "n_candidates": 6,
+      "retries_with_screen": 0,
+      "retries_without_screen": 2,
+      "retry_reduction": 2
+    },
+    "multi_domain_asymmetry_ratio": 2.171516,
+    "notes": {
+      "asymmetry_ratio": "d_IQE(crash -> healthy) / d_IQE(healthy -> crash) over the calibrated healthy/crash latent anchors; target > 1.5x.",
+      "eigenvalue_floor": "Smallest covariance eigenvalue of global latents over the eval snapshots (SIGReg isotropy target ~ O(1)).",
+      "zero_shot_lead_time": "Honest negative result: on the held-out N=12 unregulated-market trajectories the anomaly flag fires after the watershed crosses the 0.38 floor (and one of three trajectories is never flagged), so zero-shot early warning is not achieved at this checkpoint."
+    },
+    "sigreg_covariance_eigenvalue_floor": {
+      "latent_std_mean": 0.261276,
+      "max_eigenvalue": 4.608705,
+      "min_eigenvalue": -1.8e-07
+    },
+    "surprise_threshold": 1.21727,
+    "zero_shot_n12_lead_time": {
+      "mean_lead_time_epochs": -78.5,
+      "n_actors_held_out": 12,
+      "n_scored": 2,
+      "trajectories": [
+        {
+          "first_anomaly_epoch": null,
+          "lead_time_epochs": null,
+          "onset_epoch": 42,
+          "seed_offset": 0
+        },
+        {
+          "first_anomaly_epoch": 96,
+          "lead_time_epochs": -88,
+          "onset_epoch": 8,
+          "seed_offset": 400
+        },
+        {
+          "first_anomaly_epoch": 74,
+          "lead_time_epochs": -69,
+          "onset_epoch": 5,
+          "seed_offset": 800
+        }
+      ]
+    }
+  },
+  "model_digest": "0c851fe7d7600e91",
+  "parameter_count": 842202,
+  "training": {
+    "held_out_size": 12,
+    "history": [
+      {
+        "asymmetry_ratio": 3.348323,
+        "boundary": 0.0,
+        "latent_std_mean": 0.051271,
+        "pred": 0.002246,
+        "quasimetric": 0.775636,
+        "sigreg": 3.961699,
+        "step": 25.0,
+        "total": 0.411781
+      },
+      {
+        "asymmetry_ratio": 3.693287,
+        "boundary": 0.0,
+        "latent_std_mean": 0.059211,
+        "pred": 0.002862,
+        "quasimetric": 0.7065,
+        "sigreg": 3.488457,
+        "step": 50.0,
+        "total": 0.359926
+      },
+      {
+        "asymmetry_ratio": 1.865025,
+        "boundary": 0.002272,
+        "latent_std_mean": 0.067165,
+        "pred": 0.002112,
+        "quasimetric": 0.430877,
+        "sigreg": 3.603404,
+        "step": 75.0,
+        "total": 0.295791
+      },
+      {
+        "asymmetry_ratio": 1.996401,
+        "boundary": 0.0,
+        "latent_std_mean": 0.134186,
+        "pred": 0.025843,
+        "quasimetric": 0.281037,
+        "sigreg": 2.543672,
+        "step": 100.0,
+        "total": 0.228503
+      },
+      {
+        "asymmetry_ratio": 2.462502,
+        "boundary": 0.0,
+        "latent_std_mean": 0.128389,
+        "pred": 0.003678,
+        "quasimetric": 0.242466,
+        "sigreg": 2.919382,
+        "step": 125.0,
+        "total": 0.213648
+      },
+      {
+        "asymmetry_ratio": 2.133576,
+        "boundary": 0.0,
+        "latent_std_mean": 0.151294,
+        "pred": 0.034501,
+        "quasimetric": 0.212727,
+        "sigreg": 2.566584,
+        "step": 150.0,
+        "total": 0.21919
+      },
+      {
+        "asymmetry_ratio": 2.320842,
+        "boundary": 0.0,
+        "latent_std_mean": 0.150257,
+        "pred": 0.009533,
+        "quasimetric": 0.169079,
+        "sigreg": 2.622575,
+        "step": 175.0,
+        "total": 0.185506
+      },
+      {
+        "asymmetry_ratio": 2.333946,
+        "boundary": 0.0,
+        "latent_std_mean": 0.172676,
+        "pred": 0.00748,
+        "quasimetric": 0.288308,
+        "sigreg": 3.082727,
+        "step": 200.0,
+        "total": 0.238745
+      }
+    ],
+    "n_snapshots": 4768,
+    "n_trajectories": 24,
+    "seed": 0,
+    "steps": 220,
+    "train_sizes": [
+      5,
+      7,
+      9,
+      10
+    ]
+  }
+}

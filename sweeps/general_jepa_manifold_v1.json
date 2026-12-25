@@ -1,0 +1,279 @@
+{
+  "checkpoint": "/home/aj/projects/scicyber-monorepo-v2-sustainable/sweeps/general_jepa_v1.pt",
+  "eigenvalue_spectrum": {
+    "eigenvalues": [
+      4.10141087,
+      0.02161275,
+      0.01618181,
+      0.00610118,
+      0.00146861,
+      0.00070602,
+      6.161e-05,
+      2.312e-05,
+      1.395e-05,
+      3.14e-06,
+      1.82e-06,
+      1.05e-06,
+      3.9e-07,
+      2.9e-07,
+      2.5e-07,
+      2.1e-07,
+      1.4e-07,
+      7e-08,
+      6e-08,
+      4e-08,
+      4e-08,
+      3e-08,
+      2e-08,
+      2e-08,
+      2e-08,
+      2e-08,
+      1e-08,
+      1e-08,
+      1e-08,
+      1e-08,
+      1e-08,
+      1e-08,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -1e-08,
+      -1e-08,
+      -1e-08,
+      -1e-08,
+      -1e-08,
+      -1e-08,
+      -2e-08,
+      -2e-08,
+      -3e-08,
+      -3e-08,
+      -4e-08,
+      -5e-08,
+      -6e-08,
+      -9e-08,
+      -1.3e-07
+    ],
+    "max_eigenvalue": 4.10141087,
+    "min_eigenvalue": -1.3e-07,
+    "trace": 4.147587
+  },
+  "energy_landscape": {
+    "energy_grid": [
+      [
+        2.194485,
+        2.194485,
+        2.170366,
+        2.170366,
+        2.170366,
+        2.170366,
+        2.170366
+      ],
+      [
+        2.196409,
+        2.196169,
+        2.17162,
+        2.171411,
+        2.171202,
+        2.170993,
+        2.170784
+      ],
+      [
+        2.198326,
+        2.197848,
+        2.172871,
+        2.172454,
+        2.172038,
+        2.17162,
+        2.171202
+      ],
+      [
+        2.200237,
+        2.199522,
+        2.174119,
+        2.173495,
+        2.172871,
+        2.172246,
+        2.17162
+      ],
+      [
+        2.20214,
+        2.20119,
+        2.175363,
+        2.174534,
+        2.173703,
+        2.172871,
+        2.172038
+      ],
+      [
+        2.204037,
+        2.202852,
+        2.176604,
+        2.17557,
+        2.174534,
+        2.173495,
+        2.172454
+      ],
+      [
+        2.205929,
+        2.204511,
+        2.177842,
+        2.176604,
+        2.175363,
+        2.174119,
+        2.172871
+      ]
+    ],
+    "extraction_magnitudes": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0,
+      1.25,
+      1.5
+    ],
+    "kula_redistribution": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0,
+      1.25,
+      1.5
+    ],
+    "max_energy": 2.205929,
+    "min_energy": 2.170366
+  },
+  "model_digest": "0c851fe7d7600e91",
+  "trajectory_map": {
+    "n_points": 16,
+    "points": [
+      {
+        "directed_goal_cost": 1.989754,
+        "epoch": 6.0,
+        "manifold_x": -0.03438,
+        "manifold_y": 0.023546,
+        "surprise_score": 0.0
+      },
+      {
+        "directed_goal_cost": 1.989713,
+        "epoch": 7.0,
+        "manifold_x": -0.036905,
+        "manifold_y": 0.029178,
+        "surprise_score": 0.0
+      },
+      {
+        "directed_goal_cost": 1.98753,
+        "epoch": 8.0,
+        "manifold_x": -0.039756,
+        "manifold_y": 0.033328,
+        "surprise_score": 0.0
+      },
+      {
+        "directed_goal_cost": 2.003224,
+        "epoch": 9.0,
+        "manifold_x": -0.042852,
+        "manifold_y": 0.034785,
+        "surprise_score": 0.0
+      },
+      {
+        "directed_goal_cost": 2.112554,
+        "epoch": 10.0,
+        "manifold_x": -0.021398,
+        "manifold_y": -0.001436,
+        "surprise_score": 0.0
+      },
+      {
+        "directed_goal_cost": 2.19111,
+        "epoch": 11.0,
+        "manifold_x": -0.033737,
+        "manifold_y": -0.006631,
+        "surprise_score": 0.0
+      },
+      {
+        "directed_goal_cost": 2.122372,
+        "epoch": 12.0,
+        "manifold_x": -0.033849,
+        "manifold_y": -0.005426,
+        "surprise_score": 0.0
+      },
+      {
+        "directed_goal_cost": 2.065212,
+        "epoch": 13.0,
+        "manifold_x": -0.03408,
+        "manifold_y": -0.002839,
+        "surprise_score": 0.0
+      },
+      {
+        "directed_goal_cost": 2.023865,
+        "epoch": 14.0,
+        "manifold_x": -0.034515,
+        "manifold_y": 0.001481,
+        "surprise_score": 0.0
+      },
+      {
+        "directed_goal_cost": 1.921577,
+        "epoch": 15.0,
+        "manifold_x": -0.023076,
+        "manifold_y": 0.012687,
+        "surprise_score": 0.0
+      },
+      {
+        "directed_goal_cost": 1.992769,
+        "epoch": 16.0,
+        "manifold_x": -0.038005,
+        "manifold_y": 0.015114,
+        "surprise_score": 0.0
+      },
+      {
+        "directed_goal_cost": 2.00051,
+        "epoch": 17.0,
+        "manifold_x": -0.039145,
+        "manifold_y": 0.021307,
+        "surprise_score": 0.0
+      },
+      {
+        "directed_goal_cost": 1.997385,
+        "epoch": 18.0,
+        "manifold_x": -0.040473,
+        "manifold_y": 0.026534,
+        "surprise_score": 0.0
+      },
+      {
+        "directed_goal_cost": 2.003421,
+        "epoch": 19.0,
+        "manifold_x": -0.041841,
+        "manifold_y": 0.030668,
+        "surprise_score": 0.0
+      },
+      {
+        "directed_goal_cost": 2.10814,
+        "epoch": 20.0,
+        "manifold_x": -0.018386,
+        "manifold_y": -0.001438,
+        "surprise_score": 0.0
+      },
+      {
+        "directed_goal_cost": 2.187904,
+        "epoch": 21.0,
+        "manifold_x": -0.031758,
+        "manifold_y": -0.007427,
+        "surprise_score": 0.0
+      }
+    ]
+  }
+}

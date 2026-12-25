@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Confederacy Sim — 5 Crisis Map</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #101418; color: #e8eef2; margin: 0; padding: 24px; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    .sub { color: #8fa3b0; font-size: 13px; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .card { background: #182028; border: 1px solid #24313d; border-radius: 10px; padding: 12px; }
+    .card h2 { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: #9dc4d8; margin: 0 0 8px; }
+    .gauge { display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 3px 0; }
+    .gauge span:first-child { width: 86px; color: #9fb2c0; }
+    .bar { flex: 1; height: 8px; background: #22303c; border-radius: 4px; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: linear-gradient(90deg, #3aa0ff, #ff5b5b); }
+    .controls { margin: 18px 0; display: flex; gap: 8px; flex-wrap: wrap; }
+    button, select, input { background: #1d2833; color: #e8eef2; border: 1px solid #2d3c49; border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+    button { cursor: pointer; }
+    #xray { background: #141b22; border: 1px dashed #3b5163; border-radius: 10px; padding: 14px; margin-top: 16px; }
+    #xray h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #9dc4d8; }
+    #surprise { font-family: monospace; font-size: 12px; white-space: pre-wrap; }
+    canvas { background: #0c1115; border-radius: 8px; border: 1px solid #22303c; }
+  </style>
+</head>
+<body>
+  <h1>Confederacy Sim — 5 Crisis Map</h1>
+  <div class="sub">Warming · Toxicity · Corruption · Conflict · Debt Stress across 6 regions (2026–2060)</div>
+  <div class="controls">
+    <button id="new">New 2026 session</button>
+    <select id="kind">
+      <option value="none">no action</option>
+      <option value="extract">extract</option>
+      <option value="redistribute">redistribute</option>
+      <option value="enforce_taboo">enforce taboo</option>
+      <option value="repair">repair (kintsugi)</option>
+      <option value="audit">audit</option>
+      <option value="rotate_steward">rotate steward</option>
+      <option value="invest">invest</option>
+    </select>
+    <input id="magnitude" type="number" step="0.1" value="0.5" style="width:70px" />
+    <button id="act">Apply action</button>
+    <button id="step">Step year</button>
+    <button id="xray-toggle">Engine X-Ray</button>
+  </div>
+  <div id="map" class="grid"></div>
+  <div id="xray" hidden>
+    <h2>Engine X-Ray</h2>
+    <div class="sub">Per-node surprise attribution + 2D latent energy mini-map (advisory only)</div>
+    <div id="surprise">(no advisory hook attached)</div>
+    <canvas id="latent" width="260" height="180"></canvas>
+  </div>
+  <script>
+    const GAUGES = ["warming", "toxicity", "corruption", "conflict", "debt_stress"];
+    let sessionId = null;
+    let latest = null;
+
+    async function post(path, body) {
+      const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      return res.json();
+    }
+
+    function render(payload) {
+      latest = payload;
+      sessionId = payload.session_id;
+      const map = document.getElementById("map");
+      map.innerHTML = "";
+      for (const [region, values] of Object.entries(payload.gauges.regions)) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<h2>${region.replaceAll("_", " ")}</h2>` + GAUGES.map((g) => {
+          const pct = Math.round((values[g] || 0) * 100);
+          return `<div class="gauge"><span>${g}</span><div class="bar"><i style="width:${pct}%"></i></div><span>${pct}%</span></div>`;
+        }).join("");
+        map.appendChild(card);
+      }
+      const adv = payload.advisory;
+      const surpriseBox = document.getElementById("surprise");
+      if (adv) {
+        surpriseBox.textContent = "global surprise: " + adv.surprise_score.toFixed(4)
+          + "  anomaly: " + adv.is_anomalous + "\n"
+          + "manifold: (" + adv.manifold_x.toFixed(3) + ", " + adv.manifold_y.toFixed(3) + ")\n"
+          + (adv.node_surprises || []).map(([id, v]) => `${id}: ${v.toFixed(4)}`).join("\n");
+        const ctx = document.getElementById("latent").getContext("2d");
+        ctx.clearRect(0, 0, 260, 180);
+        ctx.strokeStyle = "#22303c"; ctx.strokeRect(0, 0, 260, 180);
+        const x = 130 + adv.manifold_x * 110, y = 90 - adv.manifold_y * 70;
+        ctx.fillStyle = adv.is_anomalous ? "#ff5b5b" : "#3aa0ff";
+        ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
+      } else {
+        surpriseBox.textContent = "(no advisory hook attached)";
+      }
+    }
+
+    document.getElementById("new").onclick = async () => render(await post("/api/new", {}));
+    document.getElementById("act").onclick = async () => render(await post("/api/action", {
+      session_id: sessionId, kind: document.getElementById("kind").value,
+      magnitude: Number(document.getElementById("magnitude").value),
+    }));
+    document.getElementById("step").onclick = async () => render(await post("/api/step", { session_id: sessionId, steps: 1 }));
+    document.getElementById("xray-toggle").onclick = () => {
+      const box = document.getElementById("xray");
+      box.hidden = !box.hidden;
+    };
+    document.getElementById("new").click();
+  </script>
+</body>
+</html>

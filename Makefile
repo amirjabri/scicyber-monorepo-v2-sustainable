@@ -1,5 +1,5 @@
 PYTHON ?= python3
-PYPATH = core/tier0_glyphlang/src:core/tier1_scicyber/src:core/tier2_shamanic_harness/src:apps/dialectic-lab/src:apps/singing-circle/src
+PYPATH = core/tier0_glyphlang/src:core/tier1_scicyber/src:core/tier2_shamanic_harness/src:apps/dialectic-lab/src:apps/singing-circle/src:apps/confederacy-sim/src
 
 .PHONY: install lint test check bench clean
 
@@ -14,6 +14,7 @@ test:
 	PYTHONPATH=$(PYPATH) $(PYTHON) -m unittest discover -s core/tier1_scicyber/tests -p "test_*.py" -v
 	PYTHONPATH=$(PYPATH) $(PYTHON) -m unittest discover -s core/tier2_shamanic_harness/tests -p "test_*.py" -v
 	PYTHONPATH=$(PYPATH) $(PYTHON) -m unittest discover -s apps/dialectic-lab/tests -p "test_*.py" -v
+	PYTHONPATH=$(PYPATH) $(PYTHON) -m unittest discover -s apps/confederacy-sim/tests -p "test_*.py" -v
 	PYTHONPATH=$(PYPATH) $(PYTHON) -m unittest discover -s apps/singing-circle/tests -p "test_*.py" -v
 
 bench:
