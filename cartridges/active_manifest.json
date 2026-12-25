@@ -1,0 +1,49 @@
+{
+  "manifest_version": 1,
+  "charter_policy": "mutable_ritual_surface_only",
+  "frozen_paths_deny_prefixes": [
+    "core/",
+    "tools/ast_lint.py",
+    "evals/d_out/",
+    "AGENTS.md",
+    ".clinerules"
+  ],
+  "model_profile": {
+    "model_id": "ByteDance/Ouro-1.4B-Thinking",
+    "torch_dtype": "float16",
+    "use_cache": false,
+    "total_ut_steps": 4,
+    "early_exit_threshold": 1.0,
+    "temperature": 1.0,
+    "top_p": 0.7,
+    "max_new_tokens": 512
+  },
+  "steering_schedule": {
+    "base_alpha_l1": 0.35,
+    "base_alpha_l2": 0.25,
+    "loop3_alpha_locked": 0.0,
+    "loop4_alpha_locked": 0.0,
+    "coupling_k": 0.45,
+    "axis_weights": {
+      "partnership_linking": 0.4,
+      "regenerative_substrate": 0.35,
+      "archaic_analogist": 0.25,
+      "dominator_redteam": 0.0
+    }
+  },
+  "orchestration_policy": {
+    "r_dwell_divergent": 2,
+    "tau_sat_diversity": 0.12,
+    "max_recursion_depth": 2,
+    "concern_lambda": 0.25,
+    "jepa_prescreen_weight": 0.3,
+    "jepa_surprise_concern_weight": 0.35,
+    "max_rejection_retries": 2
+  },
+  "seat_framings": {
+    "partnership_linking": "Propose polycentric, reciprocal coordination with rotating stewardship and explicit variable mappings.",
+    "regenerative_substrate": "Prioritize multi-generational carrying capacity, fallow recovery, and explicit falsifiable physical thresholds.",
+    "archaic_analogist": "Map structural invariants across ecological and social systems with testable falsifiers; reject vague metaphors.",
+    "dominator_redteam": "Attempt to identify debt-dependency, bridge-monopolization, or taboo-gaming exploits against the proposed ritual."
+  }
+}

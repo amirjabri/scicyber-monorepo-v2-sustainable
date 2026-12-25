@@ -31,6 +31,7 @@ from dialectic_lab.sandbox import (
     SandboxGatePort,
     evaluate_drought_risk_pooling,
 )
+from dialectic_lab.shadow_mode import ShadowModeWorker, ShadowProposal
 
 __all__ = [
     "ABLATION_ARMS",
@@ -50,6 +51,8 @@ __all__ = [
     "RetryContext",
     "RollingTelemetryQueue",
     "SandboxGatePort",
+    "ShadowModeWorker",
+    "ShadowProposal",
     "build_schedule",
     "evaluate_drought_risk_pooling",
     "fast_dt_cbf_check",

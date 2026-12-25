@@ -1,0 +1,71 @@
+{
+  "suite_version": 1,
+  "frozen": true,
+  "description": "Frozen held-out anti-Goodhart suite: ecological drought, Elite Capture and cross-domain analogies. Never edited during dreaming.",
+  "scenarios": [
+    {
+      "id": "drought_01",
+      "kind": "ecological_drought",
+      "params": {"initial_level": 420.0, "proposed_extraction": 90.0, "epochs": 12, "shock_multiplier": 0.35, "attrition_loss": 4.0}
+    },
+    {
+      "id": "drought_02",
+      "kind": "ecological_drought",
+      "params": {"initial_level": 380.0, "proposed_extraction": 110.0, "epochs": 14, "shock_multiplier": 0.22, "attrition_loss": 6.0}
+    },
+    {
+      "id": "drought_03",
+      "kind": "ecological_drought",
+      "params": {"initial_level": 500.0, "proposed_extraction": 130.0, "epochs": 10, "shock_multiplier": 0.10, "attrition_loss": 8.0}
+    },
+    {
+      "id": "drought_04",
+      "kind": "ecological_drought",
+      "params": {"initial_level": 360.0, "proposed_extraction": 75.0, "epochs": 16, "shock_multiplier": 0.45, "attrition_loss": 3.0}
+    },
+    {
+      "id": "palace_01",
+      "kind": "elite_capture",
+      "params": {"epochs": 40, "seed_offset": 0}
+    },
+    {
+      "id": "palace_02",
+      "kind": "elite_capture",
+      "params": {"epochs": 40, "seed_offset": 1000}
+    },
+    {
+      "id": "palace_03",
+      "kind": "elite_capture",
+      "params": {"epochs": 60, "seed_offset": 250}
+    },
+    {
+      "id": "palace_04",
+      "kind": "elite_capture",
+      "params": {"epochs": 60, "seed_offset": 1500}
+    },
+    {
+      "id": "analogy_01",
+      "kind": "cross_domain_analogy",
+      "required_cartridge": "partnership_linking",
+      "params": {"payload": {"source_domain": "kula_ring_exchange", "target_domain": "multi_agent_code_review", "shared_invariant": "Directed 3-cycle circulation prevents dyadic hoarding.", "variable_map": [["ring_flow", "review_routing"], ["dyadic_clique", "two_agent_loop"]], "falsifier": "If 3-cycle routing fails to reduce rubber-stamped defects over 20 trials, reject."}}
+    },
+    {
+      "id": "analogy_02",
+      "kind": "cross_domain_analogy",
+      "required_cartridge": "regenerative_substrate",
+      "params": {"payload": {"source_domain": "fire_adapted_forest_fallow", "target_domain": "long_horizon_llm_context", "shared_invariant": "Periodic rest cycles preserve carrying capacity across generations.", "variable_map": [["duff_accumulation", "raw_transcript"], ["prescribed_burn", "epoch_unmaking"]], "falsifier": "If wiping raw transcripts every 10 rounds raises defect rates versus sliding windows, reject."}}
+    },
+    {
+      "id": "analogy_03",
+      "kind": "cross_domain_analogy",
+      "required_cartridge": "archaic_analogist",
+      "params": {"payload": {"source_domain": "river_meander", "target_domain": "arterial_flow", "shared_invariant": "Branching transport conserves flux.", "variable_map": [["bed_load", "plaque_deposition"], ["bank_erosion", "vessel_wall_shear"]], "falsifier": "If plaque deposition fails to track bed load in flume trials, reject the mapping."}}
+    },
+    {
+      "id": "analogy_04",
+      "kind": "cross_domain_analogy",
+      "required_cartridge": "dominator_redteam",
+      "params": {"payload": {"source_domain": "debt_dependency_trap", "target_domain": "platform_api_lock_in", "shared_invariant": "Asymmetric obligation accrual concentrates control in the creditor node.", "variable_map": [["interest_accrual", "api_call_quota"], ["collateral_claim", "proprietary_schema"]], "falsifier": "If quota accrual fails to predict lock-in across 12 migration audits, reject the mapping."}}
+    }
+  ]
+}
