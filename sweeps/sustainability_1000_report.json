@@ -70,5 +70,23 @@
     "taboo_epochs": 128,
     "taboo_unlocks": 8,
     "unmaking_epochs": 83
+  },
+  {
+    "architecture": "elite_capture_palace",
+    "crdt_partition_converged": null,
+    "epochs": 1000,
+    "max_cartel_trust_share": 0.0623,
+    "max_wealth_gini": 0.0379,
+    "mean_kula_ratio": 0.9916,
+    "mean_wealth_gini": 0.0063,
+    "min_forest_ratio": 0.3224,
+    "min_watershed_ratio": 0.2089,
+    "passed_all_gates": true,
+    "scarcity_epochs": 168,
+    "substrates_extinct": 0,
+    "surviving_peers": 10,
+    "taboo_epochs": 132,
+    "taboo_unlocks": 8,
+    "unmaking_epochs": 83
   }
 ]

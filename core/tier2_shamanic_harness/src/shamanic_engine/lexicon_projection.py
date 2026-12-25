@@ -31,6 +31,10 @@ from dataclasses import dataclass, field
 
 from glyphlang import AnalogicalGlyph, ClayTablet, canonical_sha256
 
+from shamanic_engine.latent_geometry import (
+    LatentGeometryAssessment,
+    normalized_surprise,
+)
 from shamanic_engine.mirror_curve import (
     MirrorCurveTopology,
     kula_to_mirror_curve,
@@ -86,6 +90,10 @@ LINEAGE_RING_RADIUS = 0.88
 LINEAGE_OUTER_RADIUS = 0.085
 LINEAGE_INNER_RADIUS = 0.045
 LINEAGE_EPOCH_SLOTS = MAX_MYTHS - 1
+
+#: Phase-2 latent-geometry (Channel B) coupling bounds.
+SURPRISE_HEAT_GAIN = 0.35
+MANIFOLD_DRIFT_BOUND = 0.10
 
 _DEFAULT_MIRROR_CURVE = trace_mirror_curves(3, 4)
 
@@ -492,6 +500,7 @@ def project_analogical_lexicon(
     governance_regime_id: float = 0.0,
     taboo_hush_active: bool = False,
     epoch_progress: float = 0.0,
+    latent_assessment: LatentGeometryAssessment | None = None,
     rows: int = 3,
     cols: int = 4,
 ) -> LexiconProjection:
@@ -505,6 +514,12 @@ def project_analogical_lexicon(
     any non-verified verdict additionally emits an active ``RUPTURE_REJECT``
     bridge, and a degraded weave (``Kula < 0.55``, ruptures or a split mirror
     curve) emits ``KULA_REPAIR`` bridges linking ``target_i -> source_(i+1)``.
+
+    An optional ``latent_assessment`` (Channel-B JEPA seam) smoothly elevates
+    glyph ``epistemic_heat`` with normalized ``surprise_score`` and applies a
+    bounded ``(manifold_x, manifold_y)`` drift to the active myth envelope
+    center ONLY; it never alters Channel-A glyph/bridge syntax nor the
+    ``GL-HONEST-06`` ``solidity`` / ``jitter_amp`` channels.
     """
     items = tuple(analogies)
     for index, item in enumerate(items):
@@ -523,6 +538,27 @@ def project_analogical_lexicon(
     for index, tablet in enumerate(tablets_list):
         if not isinstance(tablet, ClayTablet):
             raise TypeError(f"tablet {index} must be a glyphlang.ClayTablet")
+    if latent_assessment is not None and not isinstance(
+        latent_assessment, LatentGeometryAssessment
+    ):
+        raise TypeError("latent_assessment must be a LatentGeometryAssessment")
+    surprise_heat = (
+        SURPRISE_HEAT_GAIN * normalized_surprise(latent_assessment.surprise_score)
+        if latent_assessment is not None
+        else 0.0
+    )
+    if latent_assessment is not None:
+        manifold_x = max(
+            -MANIFOLD_DRIFT_BOUND,
+            min(MANIFOLD_DRIFT_BOUND, _finite(latent_assessment.manifold_x, 0.0)),
+        )
+        manifold_y = max(
+            -MANIFOLD_DRIFT_BOUND,
+            min(MANIFOLD_DRIFT_BOUND, _finite(latent_assessment.manifold_y, 0.0)),
+        )
+    else:
+        manifold_x = 0.0
+        manifold_y = 0.0
 
     kula = _clamp01(kula_circulation_ratio, 0.0)
     ruptures = max(0, int(_finite(rupture_count, 0.0)))
@@ -624,7 +660,7 @@ def project_analogical_lexicon(
                 else GLYPH_RADIUS
             ),
             solidity=solidity,
-            epistemic_heat=round(1.0 - solidity, 6),
+            epistemic_heat=round(min(1.0, (1.0 - solidity) + surprise_heat), 6),
             seat_phase_rad=round(unit_hash("seat_phase", acc.canonical_name) * TAU, 6),
             glyph_seed=round(unit_hash("glyph_seed", acc.canonical_name), 6),
             honest_passed=honest_all,
@@ -791,8 +827,8 @@ def project_analogical_lexicon(
     for slot in range(len(kept_nodes)):
         glyph_mask |= 1 << slot
     envelope = MythEnvelopeSpec(
-        center_x=0.0,
-        center_y=0.0,
+        center_x=round(manifold_x, 6),
+        center_y=round(manifold_y, 6),
         outer_radius=ENVELOPE_OUTER_RADIUS,
         inner_radius=ENVELOPE_INNER_RADIUS,
         regime_code=regime_clean,

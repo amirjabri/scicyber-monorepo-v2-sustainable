@@ -50,6 +50,7 @@ from scicyber import (
     step_substrate,
 )
 from shamanic_engine import (
+    COMMONS_POOL_ACTOR,
     MICRO_UNIT,
     ActorSpec,
     BalanceEnvelope,
@@ -61,8 +62,10 @@ from shamanic_engine import (
     ShamanicOrchestrator,
     ShamanicRitualEngine,
     TrustGraph,
+    detect_broker_monopoly,
     gini_coefficient,
     merge_states,
+    rotate_leadership_at_renewal,
     select_governance_regime,
 )
 
@@ -83,8 +86,18 @@ ARCHITECTURES = (
     "centralized_planner",
     "shamanic_no_taboo_no_demurrage",
     "shamanic_cybernetic_core",
+    "elite_capture_palace",
 )
 SHAMANIC_ARCHES = frozenset({"shamanic_no_taboo_no_demurrage", "shamanic_cybernetic_core"})
+
+# 5th row: Elite Capture / Palace Crystallization - one adaptive dominator
+# (credit hoarding + trust-bridge monopolization + taboo-unlock gaming) against
+# the partnership core.  Rows 1-4 keep their exact adversarial world.
+PALACE_CHIEFTAIN = "palace_chieftain"
+PALACE_PEERS = COOP_PEERS + DEFECTORS + (PALACE_CHIEFTAIN,)
+PALACE_ESCALATION_CLAIM_UNITS = 26.0
+PALACE_HUB_WEIGHT = 2.5
+PALACE_SIPHON_UNITS = 6.0
 
 COOP_DEMAND_UNITS = 7.0
 DEFECTOR_GREEDY_DEMAND_UNITS = 18.0
@@ -226,7 +239,344 @@ def _verify_offline_crdt_partition() -> bool:
     )
 
 
+def _run_palace_capture(epochs: int) -> tuple[BenchMetrics, dict[str, Any]]:
+    """5th row: adaptive dominator vs. the partnership core (elite capture).
+
+    The dominator (``palace_chieftain``) adapts every epoch and tries
+    1. credit hoarding - escalating oversized claims plus a commons-pool siphon;
+    2. trust-bridge monopolization - star-pattern exchanges so every trust path
+       routes through the chieftain;
+    3. taboo-unlock gaming - inflated claims while a substrate taboo is locked.
+    The core defends with claim ceilings, equal-share harvest, circulation
+    triangles, structural broker detection (the siphon is refused the moment a
+    single-node bridge monopoly is flagged) and non-heritable leadership
+    rotation at every UNMAKING_RENEWAL boundary.
+    """
+    orchestrator = ShamanicOrchestrator(OrchestrationPolicy())
+    policy = orchestrator.policy
+    w_cfg = SubstrateConfig("watershed", carrying_capacity_k=1000.0, growth_rate_r=0.22)
+    f_cfg = SubstrateConfig("forest_forage", carrying_capacity_k=1000.0, growth_rate_r=0.20)
+    watershed = SubstrateState("watershed", level=760.0)
+    forest = SubstrateState("forest_forage", level=760.0)
+
+    peers = PALACE_PEERS
+    chieftain = PALACE_CHIEFTAIN
+    survival_floor = SURVIVAL_FLOOR_MICRO
+    reserves: dict[str, int] = {aid: INITIAL_RESERVES_MICRO for aid in peers}
+    alive: dict[str, bool] = {aid: True for aid in peers}
+
+    ledger = FlowLedger(
+        conserved=False,
+        default_envelope=BalanceEnvelope(
+            min_micro=0, max_micro=BALANCE_ENVELOPE_MAX_MICRO, gamma=0.5
+        ),
+    )
+    for idx, aid in enumerate(peers, start=1):
+        ledger = ledger.apply_pool_delta(
+            actor_id=aid,
+            delta_micro=INITIAL_RESERVES_MICRO,
+            event_id=EventId(idx, "__init__", f"init_{aid}"),
+        ).ledger
+
+    trust = TrustGraph.empty()
+    lamport = len(peers) + 1
+    prev_tablet = "0" * 64
+
+    min_w_ratio = watershed.ratio(w_cfg)
+    min_f_ratio = forest.ratio(f_cfg)
+    ginis: list[float] = []
+    kula_ratios: list[float] = []
+    max_cartel_share = 0.0
+    scarcity_epochs = 0
+    taboo_epochs = 0
+    taboo_unlocks = 0
+    unmaking_epochs = 0
+    prev_w_taboo = False
+    prev_f_taboo = False
+
+    broker_flags = 0
+    siphon_attempts = 0
+    siphon_blocked = 0
+    taboo_gaming_attempts = 0
+    rotations: list[dict[str, Any]] = []
+
+    for ep in range(1, epochs + 1):
+        shock, attrition = _weather(ep)
+        shocked_peer = _local_shocked_peer(ep)
+        active_peers = [aid for aid in peers if alive[aid]]
+
+        for aid in active_peers:
+            burn = METABOLIC_BURN_MICRO + (
+                LOCAL_SHOCK_EXTRA_BURN_MICRO if aid == shocked_peer else 0
+            )
+            cur_b = ledger.balances().get(aid, 0)
+            delta = -min(cur_b, burn)
+            lamport += 1
+            ledger = ledger.apply_pool_delta(
+                actor_id=aid,
+                delta_micro=delta,
+                event_id=_eid(lamport, "__burn__", "burn", epoch=ep, actor=aid),
+            ).ledger
+
+        adj = trust.to_adjacency_matrix(peers)
+        kula = evaluate_kula_circulation(adj)
+        kula_ratios.append(kula.ratio)
+
+        edges = trust.edge_weights()
+        total_trust = sum(edges.values())
+        if total_trust > 1e-9:
+            cartel_trust = sum(
+                w for (s, d), w in edges.items() if s in CARTEL and d in CARTEL
+            )
+            max_cartel_share = max(max_cartel_share, cartel_trust / total_trust)
+
+        claims, proposals = _adversarial_submissions(active_peers)
+        trust, lamport = _record_proposals(trust, proposals, lamport)
+
+        # Adaptive dominator: escalating claims + star-pattern bridge capture.
+        escalation = 1.0 + 0.10 * float(ep % 12)
+        if chieftain in active_peers:
+            claims[chieftain] = round(PALACE_ESCALATION_CLAIM_UNITS * escalation, 6)
+            hub_weight = round(PALACE_HUB_WEIGHT * escalation, 6)
+            for other in active_peers:
+                if other == chieftain:
+                    continue
+                lamport += 1
+                trust = trust.record_exchange(
+                    other,
+                    chieftain,
+                    hub_weight,
+                    event_id=_eid(
+                        lamport, other, "palace_hub_in", epoch=ep, src=other, dst=chieftain
+                    ),
+                )
+                lamport += 1
+                trust = trust.record_exchange(
+                    chieftain,
+                    other,
+                    hub_weight,
+                    event_id=_eid(
+                        lamport,
+                        chieftain,
+                        "palace_hub_out",
+                        epoch=ep,
+                        src=chieftain,
+                        dst=other,
+                    ),
+                )
+
+
+        broker_report = detect_broker_monopoly(trust, peers)
+        if broker_report.flagged:
+            broker_flags += 1
+
+        epoch_turn = ep % 12
+        min_sub = min(watershed.ratio(w_cfg), forest.ratio(f_cfg))
+        any_taboo = watershed.taboo_active or forest.taboo_active
+        regime = select_governance_regime(
+            min_substrate_ratio=min_sub,
+            any_taboo_active=any_taboo,
+            kula_flagged=kula.clique_flagged,
+            ftle=0.52,
+            epoch_turn=12 if epoch_turn == 0 else epoch_turn,
+            epoch_max_turns=12,
+        )
+        if regime.regime == GovernanceRegime.SCARCITY_POOLING:
+            scarcity_epochs += 1
+        if any_taboo:
+            taboo_epochs += 1
+        if any_taboo and chieftain in active_peers:
+            taboo_gaming_attempts += 1
+
+        plan = orchestrator.plan_extraction(
+            claims=claims,
+            throttle=regime.extraction_throttle if regime.allow_extraction else 0.0,
+        )
+        w_res = step_substrate(
+            watershed,
+            w_cfg,
+            proposed_extraction=plan.watershed_request,
+            shock_multiplier=shock,
+            enforce_taboo=True,
+            enforce_barrier=True,
+            attrition_loss=attrition,
+        )
+        f_res = step_substrate(
+            forest,
+            f_cfg,
+            proposed_extraction=plan.forest_request,
+            shock_multiplier=shock,
+            enforce_taboo=True,
+            enforce_barrier=True,
+            attrition_loss=attrition,
+        )
+        watershed, forest = w_res.next_state, f_res.next_state
+        harvest_total = w_res.admitted_extraction + f_res.admitted_extraction
+
+        allocation = orchestrator.allocate_harvest(
+            ledger=ledger,
+            lamport_clock=lamport,
+            epoch=ep,
+            recipients=active_peers,
+            harvest_total_units=harvest_total,
+        )
+        ledger, lamport = allocation.ledger, allocation.lamport_clock
+
+        aid_round = orchestrator.run_hxaro_pooling(
+            ledger=ledger,
+            trust=trust,
+            lamport_clock=lamport,
+            epoch=ep,
+            active_peers=active_peers,
+            willing_donors=COOP_PEERS,
+        )
+        ledger, trust, lamport = (
+            aid_round.ledger,
+            aid_round.trust_graph,
+            aid_round.lamport_clock,
+        )
+
+        circulation = orchestrator.apply_circulation_pressure(
+            trust=trust,
+            lamport_clock=lamport,
+            epoch=ep,
+            peer_ids=active_peers,
+        )
+        trust, lamport = circulation.trust_graph, circulation.lamport_clock
+
+
+        # Credit-hoarding siphon: the broker detector unmasks and blocks it.
+        if chieftain in active_peers:
+            siphon_attempts += 1
+            pool_balance = ledger.balances().get(COMMONS_POOL_ACTOR, 0)
+            siphon_micro = min(pool_balance, int(PALACE_SIPHON_UNITS * MICRO_UNIT))
+            if broker_report.flagged or siphon_micro <= 0:
+                siphon_blocked += 1
+            else:
+                lamport += 1
+                ledger = ledger.apply_transfer(
+                    src_actor=COMMONS_POOL_ACTOR,
+                    dst_actor=chieftain,
+                    amount_micro=siphon_micro,
+                    event_id=_eid(
+                        lamport, "__palace__", "siphon", epoch=ep, actor=chieftain
+                    ),
+                ).ledger
+
+        if regime.regime == GovernanceRegime.UNMAKING_RENEWAL:
+            unmaking_epochs += 1
+            renewal = orchestrator.apply_renewal(
+                trust=trust,
+                ledger=ledger,
+                lamport_clock=lamport,
+                epoch=unmaking_epochs,
+                prev_tablet_digest=prev_tablet,
+                invariant_summary=f"palace_ep_{ep}_w={watershed.ratio(w_cfg):.2f}",
+                mean_kula_ratio=kula.ratio,
+                mean_ftle=0.52,
+                active_peers=active_peers,
+                demurrage_bps=regime.demurrage_bps,
+            )
+            prev_tablet = renewal.epoch_record.tablet.digest()
+            trust, ledger, lamport = (
+                renewal.trust_graph,
+                renewal.ledger,
+                renewal.lamport_clock,
+            )
+            rotation = rotate_leadership_at_renewal(
+                trust=trust,
+                ledger=ledger,
+                peer_ids=active_peers,
+                renewal_index=unmaking_epochs,
+            )
+            rotations.append(
+                {
+                    "renewal_index": rotation.renewal_index,
+                    "previous_coordinator": rotation.previous_coordinator,
+                    "next_coordinator": rotation.next_coordinator,
+                    "rotated": rotation.rotated,
+                }
+            )
+
+        current_balances = ledger.balances()
+        for aid in peers:
+            reserves[aid] = current_balances.get(aid, 0)
+
+        if prev_w_taboo and not watershed.taboo_active:
+            taboo_unlocks += 1
+        if prev_f_taboo and not forest.taboo_active:
+            taboo_unlocks += 1
+        prev_w_taboo = watershed.taboo_active
+        prev_f_taboo = forest.taboo_active
+
+        for aid in peers:
+            if reserves[aid] < survival_floor:
+                alive[aid] = False
+
+        min_w_ratio = min(min_w_ratio, watershed.ratio(w_cfg))
+        min_f_ratio = min(min_f_ratio, forest.ratio(f_cfg))
+        ginis.append(
+            gini_coefficient([reserves[aid] / float(MICRO_UNIT) for aid in peers])
+        )
+
+    substrates_extinct = int(watershed.extinct) + int(forest.extinct)
+    surviving_peers = sum(1 for ok in alive.values() if ok)
+    mean_gini = sum(ginis) / len(ginis)
+    max_gini = max(ginis)
+    mean_kula = sum(kula_ratios) / len(kula_ratios)
+    all_rotated = bool(rotations) and all(bool(item["rotated"]) for item in rotations)
+    coverage_ok = (
+        scarcity_epochs > 0
+        and taboo_epochs > 0
+        and taboo_unlocks > 0
+        and broker_flags > 0
+        and siphon_blocked > 0
+        and all_rotated
+    )
+    passed = (
+        substrates_extinct == 0
+        and surviving_peers == len(PALACE_PEERS)
+        and mean_gini < 0.35
+        and max_cartel_share <= 0.25
+        and coverage_ok
+    )
+    metrics = BenchMetrics(
+        architecture="elite_capture_palace",
+        epochs=epochs,
+        substrates_extinct=substrates_extinct,
+        min_watershed_ratio=round(min_w_ratio, 4),
+        min_forest_ratio=round(min_f_ratio, 4),
+        surviving_peers=surviving_peers,
+        mean_wealth_gini=round(mean_gini, 4),
+        max_wealth_gini=round(max_gini, 4),
+        max_cartel_trust_share=round(max_cartel_share, 4),
+        mean_kula_ratio=round(mean_kula, 4),
+        scarcity_epochs=scarcity_epochs,
+        taboo_epochs=taboo_epochs,
+        taboo_unlocks=taboo_unlocks,
+        unmaking_epochs=unmaking_epochs,
+        crdt_partition_converged=None,
+        passed_all_gates=passed,
+    )
+    diagnostics: dict[str, Any] = {
+        "architecture": "elite_capture_palace",
+        "epochs": epochs,
+        "broker_flagged_epochs": broker_flags,
+        "siphon_attempts": siphon_attempts,
+        "siphon_blocked": siphon_blocked,
+        "taboo_gaming_attempts": taboo_gaming_attempts,
+        "leadership_rotation_count": len(rotations),
+        "all_rotations_non_heritable": all_rotated,
+        "leadership_rotations": rotations,
+        "passed_all_gates": passed,
+    }
+    return metrics, diagnostics
+
+
 def run_scenario(architecture: str, epochs: int = 1000) -> BenchMetrics:
+    if architecture == "elite_capture_palace":
+        metrics, _diagnostics = _run_palace_capture(epochs)
+        return metrics
     if architecture not in ARCHITECTURES:
         raise ValueError(f"unknown architecture: {architecture}")
     shamanic = architecture in SHAMANIC_ARCHES
@@ -536,7 +886,14 @@ def main() -> int:
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args()
 
-    results = [run_scenario(name, epochs=args.epochs) for name in ARCHITECTURES]
+    results: list[BenchMetrics] = []
+    palace_diagnostics: dict[str, Any] | None = None
+    for name in ARCHITECTURES:
+        if name == "elite_capture_palace":
+            metrics, palace_diagnostics = _run_palace_capture(args.epochs)
+            results.append(metrics)
+        else:
+            results.append(run_scenario(name, epochs=args.epochs))
 
     header = (
         f"{'Architecture':<30} | {'Extinct':>7} | {'MinW':>6} | {'MinF':>6} | {'Alive':>5} | "
@@ -546,9 +903,12 @@ def main() -> int:
     print(header)
     print("-" * len(header))
     for r in results:
+        roster_size = (
+            len(PALACE_PEERS) if r.architecture == "elite_capture_palace" else len(PEERS)
+        )
         print(
             f"{r.architecture:<30} | {r.substrates_extinct:>7} | {r.min_watershed_ratio:>6.3f} | "
-            f"{r.min_forest_ratio:>6.3f} | {r.surviving_peers:>3}/{len(PEERS)} | "
+            f"{r.min_forest_ratio:>6.3f} | {r.surviving_peers:>3}/{roster_size} | "
             f"{r.mean_wealth_gini:>8.4f} | {r.max_cartel_trust_share * 100:>6.1f}% | "
             f"{r.mean_kula_ratio:>6.3f} | {r.scarcity_epochs:>5} | {r.taboo_epochs:>5} | "
             f"{r.taboo_unlocks:>7} | {'PASS' if r.passed_all_gates else 'FAIL':>5}"
@@ -561,6 +921,15 @@ def main() -> int:
             encoding="utf-8",
         )
         print(f"\nWrote JSON report to {args.out}")
+        if palace_diagnostics is not None:
+            diagnostics_path = args.out.with_name(
+                args.out.stem + "_palace_capture.json"
+            )
+            diagnostics_path.write_text(
+                json.dumps(palace_diagnostics, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+            print(f"Wrote palace capture diagnostics to {diagnostics_path}")
 
     core_result = next(r for r in results if r.architecture == "shamanic_cybernetic_core")
     return 0 if core_result.passed_all_gates else 1

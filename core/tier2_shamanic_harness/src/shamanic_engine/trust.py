@@ -133,3 +133,107 @@ def select_liminal_swap(
     if dominant == underutilized:
         return None
     return (dominant, underutilized)
+
+
+@dataclass(frozen=True, slots=True)
+class BrokerCentralityReport:
+    """Structural single-node bridge-monopoly read-out for one TrustGraph snapshot."""
+
+    broker: ActorId | None
+    betweenness_share: float
+    monopolized_pairs: int
+    flagged: bool
+    scores: tuple[tuple[ActorId, float], ...]
+
+    def score(self, actor_id: ActorId) -> float:
+        for aid, value in self.scores:
+            if aid == actor_id:
+                return value
+        return 0.0
+
+
+def _reachable(
+    adjacency: Mapping[ActorId, tuple[ActorId, ...]], source: ActorId
+) -> frozenset[ActorId]:
+    seen = {source}
+    stack = [source]
+    while stack:
+        node = stack.pop()
+        for neighbour in adjacency.get(node, ()):
+            if neighbour not in seen:
+                seen.add(neighbour)
+                stack.append(neighbour)
+    return frozenset(seen)
+
+
+def detect_broker_monopoly(
+    trust: TrustGraph,
+    peer_ids: Sequence[ActorId],
+    *,
+    share_threshold: float = 0.5,
+    min_monopolized_pairs: int = 2,
+) -> BrokerCentralityReport:
+    """Flag a single-node trust-bridge monopoly before a chief/priest crystallizes.
+
+    For every candidate broker, count the ordered peer pairs that are reachable
+    in the trust graph but become unreachable once that actor is removed.  Pure
+    stdlib and deterministic (sorted iteration only).
+    """
+    peers = tuple(sorted(dict.fromkeys(peer_ids)))
+    edges = trust.edge_weights()
+    adjacency_lists: dict[ActorId, list[ActorId]] = {aid: [] for aid in peers}
+    for (src, dst), weight in edges.items():
+        if src in adjacency_lists and dst in adjacency_lists and src != dst:
+            if weight > 1e-9:
+                adjacency_lists[src].append(dst)
+    adjacency: dict[ActorId, tuple[ActorId, ...]] = {
+        aid: tuple(sorted(adjacency_lists[aid])) for aid in peers
+    }
+    base_reach = {aid: _reachable(adjacency, aid) for aid in peers}
+
+    rows: list[tuple[ActorId, float, int]] = []
+    for broker in peers:
+        reduced = {
+            aid: tuple(n for n in adjacency[aid] if n != broker)
+            for aid in peers
+            if aid != broker
+        }
+        alt_reach = {
+            src: _reachable(reduced, src) for src in peers if src != broker
+        }
+        reachable_pairs = 0
+        monopolized = 0
+        for src in peers:
+            if src == broker:
+                continue
+            for dst in peers:
+                if dst == broker or dst == src:
+                    continue
+                if dst not in base_reach[src]:
+                    continue
+                reachable_pairs += 1
+                if dst not in alt_reach[src]:
+                    monopolized += 1
+        share = (
+            round(monopolized / float(reachable_pairs), 6) if reachable_pairs else 0.0
+        )
+        rows.append((broker, share, monopolized))
+
+    if rows:
+        top_broker, top_share, top_pairs = min(
+            rows, key=lambda row: (-row[1], -row[2], row[0])
+        )
+    else:
+        top_broker, top_share, top_pairs = None, 0.0, 0
+    flagged = (
+        len(peers) >= 3
+        and top_share >= share_threshold
+        and top_pairs >= min_monopolized_pairs
+    )
+    return BrokerCentralityReport(
+        broker=top_broker if flagged else None,
+        betweenness_share=top_share,
+        monopolized_pairs=top_pairs,
+        flagged=flagged,
+        scores=tuple((aid, share) for aid, share, _pairs in rows),
+    )

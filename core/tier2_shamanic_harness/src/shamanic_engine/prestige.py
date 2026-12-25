@@ -107,3 +107,63 @@ def evaluate_prestige_scores(
             raw_standing /= excess_ratio
         scores[aid] = round(raw_standing, 6)
     return scores
+
+
+@dataclass(frozen=True, slots=True)
+class LeadershipRotation:
+    """One seasonal, non-heritable coordinator hand-off at a renewal boundary."""
+
+    renewal_index: int
+    previous_coordinator: ActorId
+    next_coordinator: ActorId
+    rotated: bool
+    standing_before: tuple[tuple[ActorId, float], ...]
+    standing_after: tuple[tuple[ActorId, float], ...]
+    reason: str
+
+
+def rotate_leadership_at_renewal(
+    *,
+    trust: TrustGraph,
+    ledger: FlowLedger,
+    peer_ids: Sequence[ActorId],
+    renewal_index: int,
+    policy: PrestigePolicy = PrestigePolicy(),
+) -> LeadershipRotation:
+    """Force an UNMAKING_RENEWAL coordinator hand-off so no chief/priest crystallizes.
+
+    Non-heritable rules: the coordinator slot round-robins over sorted peer ids
+    (one actor can never hold two consecutive renewals), and the outgoing
+    coordinator's standing is capped at the peer median so high prestige returns
+    to regular peer status for the next season.
+    """
+    if int(renewal_index) < 1:
+        raise ValueError("renewal_index must be >= 1")
+    peers = tuple(sorted(dict.fromkeys(peer_ids)))
+    if not peers:
+        raise ValueError("peer_ids must not be empty")
+    scores = evaluate_prestige_scores(
+        trust=trust, ledger=ledger, peer_ids=peers, policy=policy
+    )
+    standing_before = tuple((aid, scores.get(aid, 0.0)) for aid in peers)
+    # Deterministic pick: highest standing, tie-break by actor id.
+    previous = min(peers, key=lambda aid: (-scores.get(aid, 0.0), aid))
+    if len(peers) > 1:
+        next_coordinator = peers[(peers.index(previous) + 1) % len(peers)]
+    else:
+        next_coordinator = previous
+    ordered_scores = sorted(scores.get(aid, 0.0) for aid in peers)
+    median = ordered_scores[len(ordered_scores) // 2]
+    standing_after = tuple(
+        (aid, round(min(score, median), 6) if aid == previous else score)
+        for aid, score in standing_before
+    )
+    return LeadershipRotation(
+        renewal_index=int(renewal_index),
+        previous_coordinator=previous,
+        next_coordinator=next_coordinator,
+        rotated=next_coordinator != previous,
+        standing_before=standing_before,
+        standing_after=standing_after,
+        reason="seasonal_non_heritable_rotation",
+    )

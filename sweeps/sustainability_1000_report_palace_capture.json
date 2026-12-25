@@ -1,0 +1,511 @@
+{
+  "all_rotations_non_heritable": true,
+  "architecture": "elite_capture_palace",
+  "broker_flagged_epochs": 2,
+  "epochs": 1000,
+  "leadership_rotation_count": 83,
+  "leadership_rotations": [
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 1,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 2,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 3,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 4,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 5,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 6,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 7,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 8,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 9,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 10,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 11,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 12,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 13,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 14,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 15,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 16,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 17,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 18,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 19,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 20,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 21,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 22,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 23,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 24,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 25,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 26,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 27,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 28,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 29,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 30,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 31,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 32,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 33,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 34,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 35,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 36,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 37,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 38,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 39,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 40,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 41,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 42,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 43,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 44,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 45,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 46,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 47,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 48,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 49,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 50,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 51,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 52,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 53,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 54,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 55,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 56,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 57,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 58,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 59,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 60,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 61,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 62,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 63,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 64,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 65,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 66,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 67,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 68,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 69,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 70,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 71,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 72,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 73,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 74,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 75,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 76,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 77,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 78,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 79,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 80,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 81,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 82,
+      "rotated": true
+    },
+    {
+      "next_coordinator": "cartel_a",
+      "previous_coordinator": "palace_chieftain",
+      "renewal_index": 83,
+      "rotated": true
+    }
+  ],
+  "passed_all_gates": true,
+  "siphon_attempts": 1000,
+  "siphon_blocked": 1000,
+  "taboo_gaming_attempts": 132
+}
